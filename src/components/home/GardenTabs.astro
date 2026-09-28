@@ -131,15 +131,17 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
     )}
   </div>
 
-  <div id="panel-about" class="panel textPanel" role="tabpanel" aria-labelledby="tab-about" hidden>
-    <p class="panelKicker">OPPENHEIMOR / ABOUT</p>
-    <div class="statement">
-      <strong>一个在代码、产品与日常之间持续学习的人。</strong>
-      <p>这里是我的公开数字花园。完整经历和真实姓名会在准备好后补进来，现在先让作品与思考说话。</p>
+  <div id="panel-about" class="panel aboutPanel" role="tabpanel" aria-labelledby="tab-about" hidden>
+    <div class="aboutCopy">
+      <p>目前还在杭州某三字互联网金融服务公司当牛马</p>
+      <p>Coding Agent 发展起来之前是小小前端，现在正在往万金油的方向努力，主要是 AI 全栈应用</p>
+      <p>喜欢唱歌和吉他，偶尔会在杭州街头卖唱</p>
+      <p>喜欢的 top3 歌手/乐团：Taylor、赵雷、ChiliChill</p>
+      <p>近来越来越追求自由和自洽的感觉，很庆幸在 28 岁这个年纪还没有那么浓的“登味儿”</p>
     </div>
-    <ul class="tags" aria-label="关注领域">
-      <li>ENGINEERING</li><li>PRODUCT</li><li>AI</li><li>LIFE</li>
-    </ul>
+    <figure class="aboutPortrait">
+      <img src="/images/about-profile.png" alt="Oppenheimor 的肖像" width="1024" height="1536" loading="lazy" decoding="async" />
+    </figure>
   </div>
 </section>
 
@@ -873,6 +875,73 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
     letter-spacing: 0.08em;
   }
 
+  .aboutPanel {
+    display: grid;
+    min-height: 540px;
+    grid-template-columns: minmax(0, 0.9fr) minmax(280px, 0.72fr);
+    gap: clamp(32px, 8vw, 120px);
+    align-items: center;
+    padding: 38px 0 30px;
+    color: var(--text-secondary);
+  }
+
+  .aboutCopy {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .aboutCopy p {
+    max-width: 43ch;
+    margin: 0;
+    padding: 22px 0;
+    border-top: 1px solid var(--hairline);
+    font-size: 15px;
+    line-height: 1.85;
+  }
+
+  .aboutCopy p:first-child {
+    padding-top: 0;
+    border-top: 0;
+    color: var(--ink);
+    font-size: clamp(25px, 3.4vw, 43px);
+    line-height: 1.25;
+    letter-spacing: -0.045em;
+  }
+
+  .aboutCopy p:last-child {
+    padding-bottom: 0;
+    color: var(--text-muted);
+  }
+
+  .aboutPortrait {
+    position: relative;
+    z-index: 0;
+    width: min(100%, 360px);
+    margin: 0 0 0 auto;
+    padding: 12px;
+    background: var(--highlight-soft);
+    transform: rotate(2.5deg);
+  }
+
+  .aboutPortrait::before {
+    position: absolute;
+    z-index: -1;
+    top: 26px;
+    right: -20px;
+    bottom: -22px;
+    left: 20px;
+    border: 1px solid var(--hairline);
+    content: "";
+  }
+
+  .aboutPortrait img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: saturate(0.82) contrast(1.04);
+  }
+
   .writingPanel {
     min-height: 510px;
     padding-top: 38px;
@@ -1219,6 +1288,34 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
     .textOnly { min-height: 160px; }
 
     .panelKicker { margin-bottom: 52px; }
+
+    .aboutPanel {
+      display: flex;
+      min-height: 0;
+      flex-direction: column-reverse;
+      align-items: stretch;
+      gap: 58px;
+      padding-top: 22px;
+    }
+
+    .aboutPortrait {
+      width: min(78vw, 330px);
+      margin-right: 18px;
+    }
+
+    .aboutCopy p {
+      max-width: none;
+      padding: 18px 0;
+      font-size: 15px;
+      line-height: 1.85;
+    }
+
+    .aboutCopy p:first-child {
+      padding-top: 0;
+      margin-bottom: 14px;
+      font-size: clamp(27px, 8vw, 40px);
+      line-height: 1.35;
+    }
 
     .statement strong { font-size: clamp(34px, 11vw, 46px); }
 
