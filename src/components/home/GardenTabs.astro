@@ -3,6 +3,9 @@ import { getCollection } from 'astro:content';
 import { sortTools, toolPath } from '../../lib/tools';
 import { issueDate, issueLabel, sortWeekly, weeklyPath } from '../../lib/weekly';
 
+// 域名备案通过后，只需替换此处的产品入口。
+const shimoUrl = 'https://14.103.81.73/shimo/';
+
 const toolPreview = sortTools(await getCollection('tools', ({ data }) => data.published)).filter((tool) => !tool.data.retired).slice(0, 4);
 const weeklyIssues = sortWeekly(await getCollection('weekly', ({ data }) => data.published));
 const [latestIssue] = weeklyIssues;
@@ -27,25 +30,19 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
 
   <div id="panel-projects" class="panel panelProjects panelEnter" role="tabpanel" aria-labelledby="tab-projects">
     <article class="projectHitbox">
-      <a class="projectCard" href="https://github.com/oppenheimor/oppenheimor.github.io" target="_blank" rel="noreferrer">
+      <a class="projectCard" href={shimoUrl} target="_blank" rel="noreferrer">
         <span class="projectNumber" aria-hidden="true">01</span>
-        <div class="projectStage" aria-hidden="true">
-          <div class="window">
-            <span class="windowDot"></span><span class="windowDot"></span><span class="windowDot"></span>
-            <div class="miniGrid"></div>
-            <strong>ideas<br />take<br />root.</strong>
-            <span class="miniSeed"></span>
-          </div>
+        <div class="projectStage shimoStage">
+          <img class="shimoPreview" src="/images/shimo-cover-detail.webp" alt="拾墨产品封面，展示品牌 Logo 与四本书的真实书架特写" width="1536" height="1024" loading="lazy" decoding="async" />
         </div>
         <div class="projectInfo">
-          <span class="eyebrow">DIGITAL GARDEN / 2026</span>
-          <h3>This Garden</h3>
-          <p>从一个 Hello World 开始，记录技术、产品和生活里正在生长的东西。</p>
-          <span class="go">查看源码 <span aria-hidden="true">→</span></span>
+          <span class="eyebrow">READING NOTES / 2026</span>
+          <h3>拾墨</h3>
+          <p>拾起阅读片段，把微信读书的划线与想法整理进 flomo。先预览、再勾选，留下哪些内容，由你决定。</p>
+          <span class="go">打开拾墨 <span aria-hidden="true">↗</span></span>
         </div>
       </a>
     </article>
-    <p class="quietLine">下一件作品还在路上。这里不会用虚构案例填满版面。</p>
   </div>
 
   <div id="panel-tools" class="panel toolsPanel typeVariant trayVariant" role="tabpanel" aria-labelledby="tab-tools" hidden>
@@ -453,6 +450,16 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
 
   .projectStage,
   .projectInfo { position: relative; z-index: 1; }
+
+  .shimoStage { display: flex; align-items: center; }
+
+  .shimoPreview {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+  }
 
   .window {
     position: relative;
