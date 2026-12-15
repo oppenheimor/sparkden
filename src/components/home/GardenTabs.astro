@@ -5,6 +5,8 @@ import { issueDate, issueLabel, sortWeekly, weeklyPath } from '../../lib/weekly'
 
 // 域名备案通过后，只需替换此处的产品入口。
 const shimoUrl = 'https://14.103.81.73/shimo/';
+const mojiUrl = 'https://www.sparkden.cn/moji/';
+const mojiIntroUrl = 'https://www.sparkden.cn/moji/introduction';
 
 const toolPreview = sortTools(await getCollection('tools', ({ data }) => data.published)).filter((tool) => !tool.data.retired).slice(0, 4);
 const weeklyIssues = sortWeekly(await getCollection('weekly', ({ data }) => data.published));
@@ -43,6 +45,20 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
         </div>
       </a>
     </article>
+    <article class="projectHitbox">
+      <a class="projectCard" href={mojiUrl} target="_blank" rel="noreferrer">
+        <span class="projectNumber" aria-hidden="true">02</span>
+        <div class="projectStage shimoStage">
+          <img class="shimoPreview" src="/images/moji-cover-detail.webp" alt="墨记产品封面，展示 PC 端双栏工作台与移动端水墨卷宗列表" width="1536" height="1024" loading="lazy" decoding="async" />
+        </div>
+        <div class="projectInfo">
+          <span class="eyebrow">TASK JOURNAL / 2026</span>
+          <h3>墨记</h3>
+          <p>参照《影之刃零》任务菜单做的个人任务管理系统，把每天关掉的 AI 会话攒成任务卷宗，支持多端同步与 Agent Skill。</p>
+          <span class="go">打开墨记 <span aria-hidden="true">↗</span></span>
+        </div>
+      </a>
+    </article>
   </div>
 
   <div id="panel-tools" class="panel toolsPanel typeVariant trayVariant" role="tabpanel" aria-labelledby="tab-tools" hidden>
@@ -73,6 +89,11 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
   </div>
 
   <div id="panel-writing" class="panel writingPanel" role="tabpanel" aria-labelledby="tab-writing" hidden>
+    <a class="articleRow" href={mojiIntroUrl} target="_blank" rel="noreferrer">
+      <time datetime="2026-12-15">2026.12.15</time>
+      <span><strong>关于墨记：把每天关掉的 AI 会话，攒成自己的任务卷宗</strong><small>参照《影之刃零》任务菜单做的 J 人友好个人任务管理系统与 AI Skill。</small></span>
+      <b aria-hidden="true">↗</b>
+    </a>
     <a class="articleRow" href="#hello-world">
       <time datetime="2026-09-07">2026.09.07</time>
       <span><strong>Hello World</strong><small>第一篇还没写完，但网站已经先站起来了。</small></span>
