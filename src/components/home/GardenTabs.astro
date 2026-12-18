@@ -7,6 +7,8 @@ import { issueDate, issueLabel, sortWeekly, weeklyPath } from '../../lib/weekly'
 const shimoUrl = 'https://14.103.81.73/shimo/';
 const mojiUrl = 'https://www.sparkden.cn/moji/';
 const mojiIntroUrl = 'https://www.sparkden.cn/moji/introduction';
+const xinfaUrl = 'https://www.sparkden.cn/xinfa/';
+const xinfaIntroUrl = 'https://www.sparkden.cn/xinfa/introduction';
 
 const toolPreview = sortTools(await getCollection('tools', ({ data }) => data.published)).filter((tool) => !tool.data.retired).slice(0, 4);
 const weeklyIssues = sortWeekly(await getCollection('weekly', ({ data }) => data.published));
@@ -59,6 +61,20 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
         </div>
       </a>
     </article>
+    <article class="projectHitbox">
+      <a class="projectCard" href={xinfaUrl} target="_blank" rel="noreferrer">
+        <span class="projectNumber" aria-hidden="true">03</span>
+        <div class="projectStage shimoStage">
+          <img class="shimoPreview" src="/images/xinfa-cover-detail.webp" alt="心法产品封面，展示水墨牌阵术语卡片、门类标签与详卷抽屉" width="1536" height="1024" loading="lazy" decoding="async" />
+        </div>
+        <div class="projectInfo">
+          <span class="eyebrow">TERMINOLOGY CODEX / 2026</span>
+          <h3>心法</h3>
+          <p>把随手遇见的专业术语攒成能直接喊给 AI 的个人词谱，延续墨记水墨体系，支持多端同步、SSE 推流与云端托管 Agent Skill。</p>
+          <span class="go">打开心法 <span aria-hidden="true">↗</span></span>
+        </div>
+      </a>
+    </article>
   </div>
 
   <div id="panel-tools" class="panel toolsPanel typeVariant trayVariant" role="tabpanel" aria-labelledby="tab-tools" hidden>
@@ -89,6 +105,11 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
   </div>
 
   <div id="panel-writing" class="panel writingPanel" role="tabpanel" aria-labelledby="tab-writing" hidden>
+    <a class="articleRow" href={xinfaIntroUrl} target="_blank" rel="noreferrer">
+      <time datetime="2026-12-18">2026.12.18</time>
+      <span><strong>关于心法：把随手遇见的专业术语，攒成能直接喊给 AI 的词谱</strong><small>延续墨记水墨体系做的个人专业术语库、Android 客户端与云端托管 Agent Skill。</small></span>
+      <b aria-hidden="true">↗</b>
+    </a>
     <a class="articleRow" href={mojiIntroUrl} target="_blank" rel="noreferrer">
       <time datetime="2026-12-15">2026.12.15</time>
       <span><strong>关于墨记：把每天关掉的 AI 会话，攒成自己的任务卷宗</strong><small>参照《影之刃零》任务菜单做的 J 人友好个人任务管理系统与 AI Skill。</small></span>
