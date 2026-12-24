@@ -1,0 +1,498 @@
+---
+import { getCollection, render } from 'astro:content';
+import { ClientRouter } from 'astro:transitions';
+import SiteBackdrop from '../../components/home/SiteBackdrop.astro';
+import CatWatermark from '../../components/CatWatermark.astro';
+import WeeklyOutline from '../../components/WeeklyOutline.astro';
+import {
+  postDate,
+  postExcerpt,
+  postIsoDate,
+  postNeighbors,
+  postPath,
+  sortPosts,
+} from '../../lib/posts';
+import '../../styles/global.css';
+
+export async function getStaticPaths() {
+  const posts = sortPosts(await getCollection('posts', ({ data }) => data.published));
+  return posts.map((post) => ({
+    params: { id: post.id },
+    props: { post, neighbors: postNeighbors(posts, post) },
+  }));
+}
+
+const { post, neighbors } = Astro.props;
+const { Content, headings } = await render(post);
+const title = `${post.data.title} — 文章 — Oppenheimor`;
+const description = postExcerpt(post, 120) || post.data.title;
+---
+
+<!doctype html>
+<html lang={post.data.lang || 'zh-CN'}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="description" content={description} />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#111111" />
+    <ClientRouter />
+    <link rel="icon" href="/favicon-cat.png?v=2" type="image/png" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <SiteBackdrop showProgress={false} />
+    <CatWatermark compact />
+    {headings.length > 0 && <WeeklyOutline headings={headings} />}
+
+    <div class="site-column postReader">
+      <main>
+        <article class="postArticle">
+          <header class="articleHeader">
+            <div class="navRow">
+              <a class="backLink" href="/posts" aria-label="返回文章列表">
+                <svg class="backLinkIcon" viewBox="0 0 16 16" aria-hidden="true">
+                  <path
+                    d="M10.5 3.5 6 8l4.5 4.5M6.5 8H14"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.25"
+                  />
+                </svg>
+                <span>全部文章</span>
+              </a>
+              <span class="navDot" aria-hidden="true">/</span>
+              <a class="backLink" href="/?garden=writing#garden">首页</a>
+            </div>
+
+            <h1>{post.data.title}</h1>
+
+            <div class="articleMeta">
+              <time datetime={postIsoDate(post.data.date)}>{postDate(post.data.date)}</time>
+              {post.data.duration && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>{post.data.duration}</span>
+                </>
+              )}
+              {post.data.author && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>{post.data.author}</span>
+                </>
+              )}
+            </div>
+          </header>
+
+          <div class="markdownContent" data-post-body>
+            <Content />
+          </div>
+
+          {(neighbors.newer || neighbors.older) && (
+            <nav class="postNeighbors" aria-label="相邻文章">
+              {neighbors.newer ? (
+                <a class="neighborLink isNewer" href={postPath(neighbors.newer)}>
+                  <small>← 较新一篇</small>
+                  <strong>{neighbors.newer.data.title}</strong>
+                </a>
+              ) : (
+                <span />
+              )}
+              {neighbors.older && (
+                <a class="neighborLink isOlder" href={postPath(neighbors.older)}>
+                  <small>较早一篇 →</small>
+                  <strong>{neighbors.older.data.title}</strong>
+                </a>
+              )}
+            </nav>
+          )}
+        </article>
+      </main>
+    </div>
+
+    <div class="postLightbox" data-post-lightbox hidden role="dialog" aria-modal="true" aria-label="图片预览">
+      <button class="lightboxClose" type="button" data-lightbox-close aria-label="关闭预览">×</button>
+      <img data-lightbox-img alt="" />
+    </div>
+
+    <script>
+      const enhancePostBody = () => {
+        const body = document.querySelector<HTMLElement>('[data-post-body]');
+        if (!body) return;
+
+        // Wrap tables for clean mobile horizontal scrolling
+        body.querySelectorAll<HTMLTableElement>('table').forEach((table) => {
+          if (table.parentElement?.classList.contains('tableScroll')) return;
+          const wrap = document.createElement('div');
+          wrap.className = 'tableScroll';
+          table.parentNode?.insertBefore(wrap, table);
+          wrap.appendChild(table);
+        });
+
+        // Clickable image lightbox
+        const box = document.querySelector<HTMLElement>('[data-post-lightbox]');
+        const boxImg = box?.querySelector<HTMLImageElement>('[data-lightbox-img]');
+        const closeBtn = box?.querySelector<HTMLButtonElement>('[data-lightbox-close]');
+        if (!box || !boxImg) return;
+
+        const close = () => {
+          box.hidden = true;
+          document.body.style.overflow = '';
+        };
+
+        body.querySelectorAll<HTMLImageElement>('img').forEach((img) => {
+          if (img.dataset.lbBound) return;
+          img.dataset.lbBound = '1';
+          img.classList.add('isZoomable');
+          img.addEventListener('click', () => {
+            boxImg.src = img.currentSrc || img.src;
+            boxImg.alt = img.alt || '';
+            box.hidden = false;
+            document.body.style.overflow = 'hidden';
+          });
+        });
+
+        if (!box.dataset.bound) {
+          box.dataset.bound = '1';
+          box.addEventListener('click', (e) => {
+            if (e.target === box || e.target === closeBtn) close();
+          });
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !box.hidden) close();
+          });
+        }
+      };
+
+      document.addEventListener('astro:page-load', enhancePostBody);
+      enhancePostBody();
+    </script>
+  </body>
+</html>
+
+<style>
+  .postReader {
+    max-width: 1360px;
+    --reader-text: oklch(0.81 0.006 90);
+  }
+
+  @media (min-width: 1200px) {
+    .postReader main {
+      margin-left: 272px;
+      padding-right: clamp(0px, calc((100vw - 1200px) * 0.4), 160px);
+    }
+  }
+
+  .postArticle {
+    max-width: 800px;
+    margin: calc(clamp(28px, 5vh, 56px) + 28px) auto 0;
+    padding: 28px 0 10vh;
+  }
+
+  .articleHeader {
+    padding-bottom: 28px;
+    margin-bottom: 32px;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .navRow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .navDot {
+    color: var(--text-tertiary);
+    font-size: 12px;
+  }
+
+  .backLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    transition: color 0.3s var(--ease-out), transform 0.3s var(--ease-out);
+  }
+
+  .backLink:hover {
+    color: var(--ink);
+  }
+
+  .backLinkIcon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .articleHeader h1 {
+    max-width: 100%;
+    margin: 22px 0 0;
+    font-size: clamp(28px, 4.2vw, 42px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.035em;
+    overflow-wrap: anywhere;
+  }
+
+  .articleMeta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+    color: var(--text-tertiary);
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .markdownContent {
+    max-width: min(100%, 75ch);
+    color: var(--reader-text);
+    font-size: 16.5px;
+    line-height: 1.92;
+    overflow-wrap: break-word;
+  }
+
+  .markdownContent :global(p) {
+    margin: 0 0 1.35em;
+  }
+
+  .markdownContent :global(h1),
+  .markdownContent :global(h2) {
+    margin: 2.1em 0 0.75em;
+    padding-top: 0.9em;
+    border-top: 1px solid color-mix(in oklch, var(--hairline) 70%, transparent);
+    color: var(--ink);
+    font-size: clamp(22px, 3.2vw, 30px);
+    line-height: 1.25;
+    letter-spacing: -0.03em;
+  }
+
+  .markdownContent :global(h3) {
+    margin: 1.6em 0 0.5em;
+    color: var(--ink);
+    font-size: 19px;
+    line-height: 1.4;
+  }
+
+  .markdownContent :global(h4) {
+    margin: 1.3em 0 0.4em;
+    color: var(--ink);
+    font-size: 16.5px;
+    line-height: 1.45;
+  }
+
+  .markdownContent :global(a) {
+    color: var(--signal);
+    text-decoration-color: var(--highlight);
+    text-underline-offset: 0.18em;
+    word-break: break-word;
+  }
+
+  .markdownContent :global(img),
+  .markdownContent :global(video) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.8em auto;
+    border: 1px solid var(--hairline);
+    border-radius: 6px;
+  }
+
+  .markdownContent :global(img.isZoomable) {
+    cursor: zoom-in;
+  }
+
+  .markdownContent :global(blockquote) {
+    margin: 1.8em 0;
+    padding: 4px 0 4px 18px;
+    border-left: 2px solid var(--highlight);
+    color: var(--text-secondary);
+  }
+
+  .markdownContent :global(blockquote p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .markdownContent :global(ul),
+  .markdownContent :global(ol) {
+    margin: 0 0 1.35em;
+    padding-left: 1.45em;
+  }
+
+  .markdownContent :global(li) {
+    margin-bottom: 0.45em;
+  }
+
+  .markdownContent :global(hr) {
+    border: 0;
+    border-top: 1px solid var(--hairline);
+    margin: 2.2em 0;
+  }
+
+  .markdownContent :global(code) {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.88em;
+    padding: 0.14em 0.4em;
+    border-radius: 4px;
+    background: oklch(0.2 0.005 90 / 0.72);
+    color: oklch(0.9 0.008 90);
+  }
+
+  .markdownContent :global(pre) {
+    margin: 1.6em 0;
+    padding: 16px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--hairline);
+    overflow-x: auto;
+    font-size: 13.5px;
+    line-height: 1.65;
+  }
+
+  .markdownContent :global(pre code) {
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  .markdownContent :global(.tableScroll) {
+    width: 100%;
+    overflow-x: auto;
+    margin: 1.8em 0;
+    border: 1px solid var(--hairline);
+    border-radius: 6px;
+  }
+
+  .markdownContent :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .markdownContent :global(th),
+  .markdownContent :global(td) {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--hairline);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .markdownContent :global(th) {
+    color: var(--ink);
+    font-weight: 600;
+    background: oklch(0.16 0.004 90 / 0.8);
+    white-space: nowrap;
+  }
+
+  .markdownContent :global(tr:last-child td) {
+    border-bottom: 0;
+  }
+
+  .postNeighbors {
+    margin-top: 64px;
+    padding-top: 28px;
+    border-top: 1px solid var(--hairline);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .neighborLink {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 16px;
+    border: 1px solid var(--hairline);
+    border-radius: 6px;
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.3s var(--ease-out), transform 0.3s var(--ease-out);
+  }
+
+  .neighborLink:hover {
+    border-color: var(--highlight);
+    transform: translateY(-2px);
+  }
+
+  .neighborLink.isOlder {
+    text-align: right;
+  }
+
+  .neighborLink small {
+    color: var(--text-tertiary);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+
+  .neighborLink strong {
+    color: var(--ink);
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .postLightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: oklch(0.08 0.004 90 / 0.92);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    cursor: zoom-out;
+  }
+
+  .postLightbox[hidden] {
+    display: none;
+  }
+
+  .postLightbox img {
+    max-width: 94vw;
+    max-height: 90vh;
+    object-fit: contain;
+    border-radius: 6px;
+    border: 1px solid var(--hairline);
+  }
+
+  .lightboxClose {
+    position: fixed;
+    top: 18px;
+    right: 22px;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--hairline);
+    border-radius: 999px;
+    background: oklch(0.15 0.004 90 / 0.9);
+    color: var(--ink);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  @media (max-width: 720px) {
+    .postArticle {
+      margin-top: 12px;
+      padding: 18px 0 8vh;
+    }
+
+    .markdownContent {
+      font-size: 15.5px;
+      line-height: 1.85;
+    }
+
+    .postNeighbors {
+      grid-template-columns: 1fr;
+    }
+
+    .neighborLink.isOlder {
+      text-align: left;
+    }
+  }
+</style>

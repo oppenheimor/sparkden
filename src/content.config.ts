@@ -31,4 +31,17 @@ const weekly = defineCollection({
   }),
 });
 
-export const collections = { tools, weekly };
+const posts = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/posts' }),
+  schema: z.object({
+    title: z.string().min(1),
+    date: z.coerce.date(),
+    lang: z.string().default('zh'),
+    duration: z.string().optional(),
+    author: z.string().default('沈佳棋'),
+    summary: z.string().optional(),
+    published: z.boolean().default(true),
+  }),
+});
+
+export const collections = { tools, weekly, posts };

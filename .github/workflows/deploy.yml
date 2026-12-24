@@ -1,35 +1,56 @@
-name: Deploy to GitHub Pages
+name: Deploy Sparkden to volc-shanghai
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
 concurrency:
-  group: pages
+  group: sparkden-prod-deploy
   cancel-in-progress: true
 
 jobs:
-  build:
+  build-and-deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Build and upload site
-        uses: withastro/action@v3
 
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build static site
+        run: npm run build
+
+      - name: Deploy dist to volc-shanghai via rsync
+        env:
+          DEPLOY_HOST: ${{ secrets.SPARKDEN_DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.SPARKDEN_DEPLOY_USER }}
+          DEPLOY_KEY: ${{ secrets.SPARKDEN_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+          rsync -az --delete \
+            --chmod=Du=rwx,Dg=rx,Do=rx,Fu=rw,Fg=r,Fo=r \
+            -e "ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes" \
+            dist/ "${DEPLOY_USER}@${DEPLOY_HOST}:/srv/www/sparkden/"
+
+      - name: Smoke test production URLs
+        run: |
+          set -euo pipefail
+          for url in \
+            "https://www.sparkden.cn/" \
+            "https://www.sparkden.cn/posts/" \
+            "https://www.sparkden.cn/tools/"
+          do
+            code="$(curl -fsS -o /dev/null -w '%{http_code}' "$url")"
+            echo "$code  $url"
+          done

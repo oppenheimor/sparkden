@@ -1,17 +1,17 @@
 ---
 import { getCollection } from 'astro:content';
+import { postDate, postExcerpt, postIsoDate, postPath, sortPosts } from '../../lib/posts';
 import { sortTools, toolPath } from '../../lib/tools';
 import { issueDate, issueLabel, sortWeekly, weeklyPath } from '../../lib/weekly';
 
 // 域名备案通过后，只需替换此处的产品入口。
 const shimoUrl = 'https://14.103.81.73/shimo/';
 const mojiUrl = 'https://www.sparkden.cn/moji/';
-const mojiIntroUrl = 'https://www.sparkden.cn/moji/introduction';
 const xinfaUrl = 'https://www.sparkden.cn/xinfa/';
-const xinfaIntroUrl = 'https://www.sparkden.cn/xinfa/introduction';
 const taxueUrl = 'https://www.sparkden.cn/taxue/';
-const taxueIntroUrl = 'https://www.sparkden.cn/taxue/introduction';
 
+const allPosts = sortPosts(await getCollection('posts', ({ data }) => data.published));
+const postPreview = allPosts.slice(0, 8);
 const toolPreview = sortTools(await getCollection('tools', ({ data }) => data.published)).filter((tool) => !tool.data.retired).slice(0, 4);
 const weeklyIssues = sortWeekly(await getCollection('weekly', ({ data }) => data.published));
 const [latestIssue] = weeklyIssues;
@@ -121,27 +121,17 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
   </div>
 
   <div id="panel-writing" class="panel writingPanel" role="tabpanel" aria-labelledby="tab-writing" hidden>
-    <a class="articleRow" href={taxueIntroUrl} target="_blank" rel="noreferrer">
-      <time datetime="2026-12-23">2026.12.23</time>
-      <span><strong>关于踏雪录：把值得铭记的人生时刻，装裱成一幅水墨影像长卷</strong><small>延续墨记与心法水墨体系做的个人实景成就画廊、横展长卷与单卷公开分享。</small></span>
-      <b aria-hidden="true">↗</b>
-    </a>
-    <a class="articleRow" href={xinfaIntroUrl} target="_blank" rel="noreferrer">
-      <time datetime="2026-12-18">2026.12.18</time>
-      <span><strong>关于心法：把随手遇见的专业术语，攒成能直接喊给 AI 的词谱</strong><small>延续墨记水墨体系做的个人专业术语库、Android 客户端与云端托管 Agent Skill。</small></span>
-      <b aria-hidden="true">↗</b>
-    </a>
-    <a class="articleRow" href={mojiIntroUrl} target="_blank" rel="noreferrer">
-      <time datetime="2026-12-15">2026.12.15</time>
-      <span><strong>关于墨记：把每天关掉的 AI 会话，攒成自己的任务卷宗</strong><small>参照《影之刃零》任务菜单做的 J 人友好个人任务管理系统与 AI Skill。</small></span>
-      <b aria-hidden="true">↗</b>
-    </a>
-    <a class="articleRow" href="#hello-world">
-      <time datetime="2026-09-07">2026.09.07</time>
-      <span><strong>Hello World</strong><small>第一篇还没写完，但网站已经先站起来了。</small></span>
-      <b aria-hidden="true">→</b>
-    </a>
-    <p id="hello-world" class="quietLine">文章系统将在下一阶段加入。这个入口暂时诚实地停在首页。</p>
+    {postPreview.map((post) => (
+      <a class="articleRow" href={postPath(post)}>
+        <time datetime={postIsoDate(post.data.date)}>{postDate(post.data.date)}</time>
+        <span>
+          <strong>{post.data.title}</strong>
+          <small>{postExcerpt(post)}</small>
+        </span>
+        <b aria-hidden="true">→</b>
+      </a>
+    ))}
+    <a class="panelLink" href="/posts">查看全部 {allPosts.length} 篇文章 <span aria-hidden="true">→</span></a>
   </div>
 
   <div id="panel-weekly" class="panel weeklyPanel" role="tabpanel" aria-labelledby="tab-weekly" hidden>

@@ -1,11 +1,12 @@
 ---
 interface Props {
-  section: 'weekly' | 'tools';
+  section: 'weekly' | 'tools' | 'posts';
 }
 
 const { section } = Astro.props;
 
 const links = [
+  { href: '/posts', label: '文章', key: 'posts' },
   { href: '/?garden=weekly#garden', label: '周刊', key: 'weekly' },
   { href: '/tools', label: '工具箱', key: 'tools' },
 ];
