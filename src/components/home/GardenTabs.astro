@@ -9,6 +9,8 @@ const mojiUrl = 'https://www.sparkden.cn/moji/';
 const mojiIntroUrl = 'https://www.sparkden.cn/moji/introduction';
 const xinfaUrl = 'https://www.sparkden.cn/xinfa/';
 const xinfaIntroUrl = 'https://www.sparkden.cn/xinfa/introduction';
+const taxueUrl = 'https://www.sparkden.cn/taxue/';
+const taxueIntroUrl = 'https://www.sparkden.cn/taxue/introduction';
 
 const toolPreview = sortTools(await getCollection('tools', ({ data }) => data.published)).filter((tool) => !tool.data.retired).slice(0, 4);
 const weeklyIssues = sortWeekly(await getCollection('weekly', ({ data }) => data.published));
@@ -75,6 +77,20 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
         </div>
       </a>
     </article>
+    <article class="projectHitbox">
+      <a class="projectCard" href={taxueUrl} target="_blank" rel="noreferrer">
+        <span class="projectNumber" aria-hidden="true">04</span>
+        <div class="projectStage shimoStage">
+          <img class="shimoPreview" src="/images/taxue-cover-detail.webp" alt="踏雪录产品封面，展示水墨影像画廊、按月时间轴与朱砂日期印章" width="1536" height="1024" loading="lazy" decoding="async" />
+        </div>
+        <div class="projectInfo">
+          <span class="eyebrow">LIFE GALLERY / 2026</span>
+          <h3>踏雪录</h3>
+          <p>把值得铭记的人生时刻装裱成水墨影像长卷，不设积分和打卡，用朱砂日期印章与东方横展长卷妥帖安放每一次出发。</p>
+          <span class="go">打开踏雪录 <span aria-hidden="true">↗</span></span>
+        </div>
+      </a>
+    </article>
   </div>
 
   <div id="panel-tools" class="panel toolsPanel typeVariant trayVariant" role="tabpanel" aria-labelledby="tab-tools" hidden>
@@ -105,6 +121,11 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
   </div>
 
   <div id="panel-writing" class="panel writingPanel" role="tabpanel" aria-labelledby="tab-writing" hidden>
+    <a class="articleRow" href={taxueIntroUrl} target="_blank" rel="noreferrer">
+      <time datetime="2026-12-23">2026.12.23</time>
+      <span><strong>关于踏雪录：把值得铭记的人生时刻，装裱成一幅水墨影像长卷</strong><small>延续墨记与心法水墨体系做的个人实景成就画廊、横展长卷与单卷公开分享。</small></span>
+      <b aria-hidden="true">↗</b>
+    </a>
     <a class="articleRow" href={xinfaIntroUrl} target="_blank" rel="noreferrer">
       <time datetime="2026-12-18">2026.12.18</time>
       <span><strong>关于心法：把随手遇见的专业术语，攒成能直接喊给 AI 的词谱</strong><small>延续墨记水墨体系做的个人专业术语库、Android 客户端与云端托管 Agent Skill。</small></span>
