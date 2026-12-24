@@ -2,13 +2,12 @@
 import { getCollection } from 'astro:content';
 import { ClientRouter } from 'astro:transitions';
 import SiteBackdrop from '../../components/home/SiteBackdrop.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import PostRow from '../../components/PostRow.astro';
 import SubHeader from '../../components/SubHeader.astro';
 import {
   groupPostsByYear,
-  postDate,
   postExcerpt,
-  postIsoDate,
-  postPath,
   sortPosts,
 } from '../../lib/posts';
 import '../../styles/global.css';
@@ -37,310 +36,394 @@ const year = new Date().getFullYear();
       <SubHeader section="posts" />
       <main>
         <header class="postsHero">
-          <div class="heroTitle">
-            <h1>文章</h1>
-            <span aria-label={`${posts.length} 篇文章`}>{String(posts.length).padStart(2, '0')}</span>
+          <div class="heroTopRow">
+            <div class="heroTitle">
+              <span class="heroGlyph" aria-hidden="true">
+                <svg viewBox="0 0 32 32" width="32" height="32" fill="none">
+                  <path d="M16 9c-2.2-1.6-5.2-2.2-9-2.2v16.4c3.8 0 6.8.6 9 2.2 2.2-1.6 5.2-2.2 9-2.2V6.8c-3.8 0-6.8.6-9 2.2Z" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M16 9v16.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+              </span>
+              <h1>文章</h1>
+            </div>
+
+            <div class="searchBox">
+              <label class="searchField">
+                <span class="visuallyHidden">搜索文章</span>
+                <svg class="searchIcon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <circle cx="9" cy="9" r="5.75" stroke="currentColor" stroke-width="1.5" />
+                  <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                </svg>
+                <input
+                  type="search"
+                  placeholder="搜索标题或关键词…"
+                  autocomplete="off"
+                  data-post-search
+                />
+                <kbd class="searchHint" data-search-kbd aria-hidden="true">/</kbd>
+                <button class="searchClear" type="button" data-search-clear aria-label="清空搜索" hidden>×</button>
+              </label>
+            </div>
           </div>
           <p>技术笔记、产品记录与阶段复盘</p>
         </header>
 
         <section class="postsIndex" aria-label="文章归档">
-          <div class="indexHead">
-            <label class="indexSearch">
-              <span class="visuallyHidden">搜索文章</span>
-              <input type="search" placeholder="搜索标题或关键词…" autocomplete="off" data-post-search />
-            </label>
-          </div>
-
           <div class="yearGroups" data-post-groups>
             {groups.map((group) => (
-              <section class="yearGroup" data-year-group aria-labelledby={`year-${group.year}`}>
-                <div class="yearHead">
-                  <h2 id={`year-${group.year}`}>{group.year}</h2>
-                  <span>{String(group.items.length).padStart(2, '0')}</span>
-                </div>
+              <section
+                class="yearGroup"
+                data-year-group={String(group.year)}
+                aria-labelledby={`year-${group.year}`}
+              >
+                <h2 id={`year-${group.year}`} class="yearWatermark" aria-label={`${group.year} 年`}>
+                  {group.year}
+                </h2>
                 <div class="postList">
-                  {group.items.map((post) => {
-                    const excerpt = postExcerpt(post);
-                    return (
-                      <a
-                        class="postRow"
-                        href={postPath(post)}
-                        data-post-item
-                        data-search={`${post.data.title} ${excerpt} ${group.year}`.toLocaleLowerCase('zh-CN')}
-                      >
-                        <time datetime={postIsoDate(post.data.date)}>{postDate(post.data.date)}</time>
-                        <span class="postCopy">
-                          <strong>{post.data.title}</strong>
-                          {excerpt && <small>{excerpt}</small>}
-                        </span>
-                        <span class="postMeta">
-                          {post.data.duration && <em>{post.data.duration}</em>}
-                          <b aria-hidden="true">→</b>
-                        </span>
-                      </a>
-                    );
-                  })}
+                  {group.items.map((post, idx) => (
+                    <PostRow
+                      post={post}
+                      dateFormat="month-day"
+                      rowIndex={idx}
+                      searchText={`${post.data.title} ${postExcerpt(post)} ${group.year}`.toLocaleLowerCase('zh-CN')}
+                    />
+                  ))}
                 </div>
               </section>
             ))}
           </div>
 
-          <p class="noResults" data-no-results hidden>没有找到匹配的文章。</p>
+          <EmptyState
+            title="没有找到匹配的文章"
+            dataAttr="no-results"
+            hidden
+          />
         </section>
       </main>
       <footer><span>© {year} OPPENHEIMOR®</span></footer>
     </div>
 
     <script>
-      const bindPostSearch = () => {
+      const bindPostArchive = () => {
         const input = document.querySelector<HTMLInputElement>('[data-post-search]');
+        if (!input || input.dataset.bound === 'true') return;
+        input.dataset.bound = 'true';
+
+        const clearBtn = document.querySelector<HTMLButtonElement>('[data-search-clear]');
+        const kbdHint = document.querySelector<HTMLElement>('[data-search-kbd]');
         const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-year-group]'));
         const noResults = document.querySelector<HTMLElement>('[data-no-results]');
-        if (!input) return;
 
-        const run = () => {
+        const applySearch = () => {
           const q = input.value.trim().toLocaleLowerCase('zh-CN');
+          if (clearBtn) clearBtn.hidden = !q;
+          if (kbdHint) kbdHint.hidden = Boolean(q);
+
           let totalVisible = 0;
           groups.forEach((group) => {
             const items = Array.from(group.querySelectorAll<HTMLElement>('[data-post-item]'));
             let groupVisible = 0;
+
             items.forEach((item) => {
               const match = !q || (item.dataset.search ?? '').includes(q);
               item.hidden = !match;
               if (match) groupVisible += 1;
             });
+
             group.hidden = groupVisible === 0;
             totalVisible += groupVisible;
           });
+
           if (noResults) noResults.hidden = totalVisible !== 0;
         };
 
-        input.addEventListener('input', run);
+        input.addEventListener('input', applySearch);
+        clearBtn?.addEventListener('click', () => {
+          input.value = '';
+          applySearch();
+          input.focus();
+        });
+
+        document.addEventListener('keydown', (event) => {
+          if (event.key === '/' && document.activeElement !== input && !(document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement)) {
+            event.preventDefault();
+            input.focus();
+          } else if (event.key === 'Escape' && document.activeElement === input) {
+            if (input.value) {
+              input.value = '';
+              applySearch();
+            } else {
+              input.blur();
+            }
+          }
+        });
       };
 
-      document.addEventListener('astro:page-load', bindPostSearch);
-      bindPostSearch();
+      document.addEventListener('astro:page-load', bindPostArchive);
+      bindPostArchive();
     </script>
   </body>
 </html>
 
 <style>
-  .postsColumn { max-width: 1040px; }
+  .postsColumn {
+    position: relative;
+    max-width: 1000px;
+  }
 
   .postsHero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.45fr) minmax(240px, 0.55fr);
-    gap: clamp(32px, 6vw, 88px);
-    align-items: end;
-    padding: clamp(72px, 12vh, 128px) 0 clamp(48px, 8vh, 76px);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: clamp(54px, 8.5vh, 88px) 0 38px;
+    border-bottom: 1px solid oklch(0.22 0.005 90);
+    animation: heroIn 0.7s var(--ease-out) both;
+  }
+
+  .heroTopRow {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px 32px;
+  }
+
+  .postsHero::before {
+    position: absolute;
+    top: 12px;
+    left: -80px;
+    z-index: -1;
+    width: 420px;
+    height: 220px;
+    background: radial-gradient(ellipse at 35% 45%, oklch(0.32 0.012 90 / 0.22), transparent 72%);
+    content: '';
+    pointer-events: none;
+  }
+
+  .heroLead {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
 
   .heroTitle {
     display: flex;
-    align-items: baseline;
-    gap: 18px;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .heroGlyph {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+  }
+
+  .heroGlyph svg {
+    display: block;
+    width: 32px;
+    height: 32px;
   }
 
   .postsHero h1 {
     margin: 0;
-    font-size: clamp(44px, 7vw, 84px);
-    font-weight: 700;
-    line-height: 0.94;
-    letter-spacing: -0.06em;
-  }
-
-  .heroTitle span {
-    color: var(--text-tertiary);
-    font-size: 13px;
-    letter-spacing: 0.14em;
-    font-variant-numeric: tabular-nums;
+    font-size: clamp(32px, 4.2vw, 44px);
+    font-weight: 650;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
   }
 
   .postsHero p {
     margin: 0;
-    color: var(--text-secondary);
-    font-size: 14px;
-    line-height: 1.85;
+    color: var(--text-muted);
+    font-size: 14.5px;
+    line-height: 1.65;
   }
 
-  .indexHead {
-    margin-bottom: 36px;
+  .searchBox {
+    width: min(100%, 320px);
   }
 
-  .indexSearch {
-    display: block;
-    max-width: 360px;
+  .searchField {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 42px;
+    padding: 0 12px 0 14px;
+    border: 1px solid oklch(0.26 0.006 90);
+    border-radius: 12px;
+    background: linear-gradient(180deg, oklch(0.165 0.005 90) 0%, oklch(0.15 0.004 90) 100%);
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.04);
+    transition: border-color 0.3s var(--ease-out), background 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out);
   }
 
-  .indexSearch input {
-    width: 100%;
-    padding: 10px 0;
+  .searchField:focus-within {
+    border-color: oklch(0.46 0.01 90);
+    background: oklch(0.175 0.005 90);
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.06), 0 0 0 3px oklch(1 0 0 / 0.05);
+  }
+
+  .searchIcon {
+    flex: none;
+    width: 15px;
+    height: 15px;
+    color: var(--text-muted);
+    transition: color 0.3s var(--ease-out), transform 0.3s var(--ease-out);
+  }
+
+  .searchField:focus-within .searchIcon {
+    color: var(--ink);
+    transform: scale(1.08);
+  }
+
+  .searchField input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
     border: 0;
-    border-bottom: 1px solid var(--hairline);
     background: transparent;
     color: var(--ink);
-    font-size: 14px;
+    font: inherit;
+    font-size: 13.5px;
     outline: none;
-    transition: border-color 0.3s var(--ease-out);
   }
 
-  .indexSearch input::placeholder {
-    color: var(--text-tertiary);
+  .searchField input::placeholder {
+    color: var(--text-muted);
   }
 
-  .indexSearch input:focus {
-    border-bottom-color: var(--highlight);
+  .searchField input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+  }
+
+  .searchHint {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 5px;
+    border: 1px solid oklch(0.28 0.006 90);
+    border-radius: 6px;
+    background: oklch(0.135 0.004 90);
+    color: var(--text-muted);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 11px;
+    line-height: 1;
+  }
+
+  .searchClear {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: oklch(0.24 0.006 90);
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    transition: background 0.2s var(--ease-out), color 0.2s var(--ease-out);
+  }
+
+  .searchClear:hover {
+    background: oklch(0.32 0.008 90);
+    color: var(--ink);
+  }
+
+  .searchHint[hidden],
+  .searchClear[hidden],
+  .yearGroup[hidden] {
+    display: none;
+  }
+
+  .postsIndex {
+    padding-top: 28px;
   }
 
   .yearGroups {
     display: flex;
     flex-direction: column;
-    gap: 48px;
+    gap: 52px;
     padding-bottom: 10vh;
   }
 
-  .yearHead {
-    display: flex;
-    align-items: baseline;
-    gap: 12px;
-    margin-bottom: 10px;
+  .yearGroup {
+    position: relative;
   }
 
-  .yearHead h2 {
-    margin: 0;
-    color: var(--ink);
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: 0.14em;
+  .yearWatermark {
+    margin: 0 0 10px -2px;
+    color: oklch(0.93 0.004 90 / 0.08);
+    font-size: clamp(52px, 6.8vw, 78px);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
     font-variant-numeric: tabular-nums;
+    user-select: none;
+    transition: color 0.5s var(--ease-out), transform 0.6s var(--ease-out);
   }
 
-  .yearHead span {
-    color: var(--text-tertiary);
-    font-size: 12px;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .postList {
-    border-top: 1px solid var(--hairline);
-  }
-
-  .postRow {
-    display: grid;
-    grid-template-columns: 112px minmax(0, 1fr) auto;
-    gap: 24px;
-    align-items: baseline;
-    padding: 20px 0;
-    border-bottom: 1px solid var(--hairline);
-    color: inherit;
-    text-decoration: none;
-    transition: padding-left 0.35s var(--ease-out), border-color 0.35s var(--ease-out);
-  }
-
-  .postRow:hover {
-    padding-left: 14px;
-    border-bottom-color: color-mix(in oklch, var(--highlight) 55%, var(--hairline));
-  }
-
-  .postRow time {
-    color: var(--text-tertiary);
-    font-size: 12.5px;
-    letter-spacing: 0.08em;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .postCopy {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 0;
-  }
-
-  .postCopy strong {
-    color: var(--ink);
-    font-size: 17px;
-    font-weight: 600;
-    line-height: 1.45;
-    letter-spacing: -0.015em;
-  }
-
-  .postCopy small {
-    color: var(--text-secondary);
-    font-size: 13.5px;
-    line-height: 1.65;
-  }
-
-  .postMeta {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 14px;
-    white-space: nowrap;
-  }
-
-  .postMeta em {
-    color: var(--text-tertiary);
-    font-style: normal;
-    font-size: 12px;
-    letter-spacing: 0.06em;
-  }
-
-  .postMeta b {
-    color: var(--text-secondary);
-    font-size: 18px;
-    font-weight: 400;
-    transition: transform 0.35s var(--ease-out), color 0.35s var(--ease-out);
-  }
-
-  .postRow:hover .postMeta b {
-    color: var(--ink);
+  .yearGroup:hover .yearWatermark {
+    color: oklch(0.93 0.004 90 / 0.14);
     transform: translateX(4px);
   }
 
-  .noResults {
-    padding: 36px 0;
-    color: var(--text-secondary);
-    font-size: 14px;
+  .postList {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
   }
 
   footer {
     padding: 28px 0 48px;
-    color: var(--text-tertiary);
+    color: var(--text-muted);
     font-size: 11px;
     letter-spacing: 0.14em;
   }
 
-  @media (max-width: 720px) {
+  @keyframes heroIn {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes rowIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 760px) {
     .postsHero {
-      grid-template-columns: 1fr;
-      gap: 16px;
-      padding: 44px 0 36px;
+      padding: 36px 0 26px;
+      gap: 20px;
     }
 
-    .postRow {
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 6px 14px;
-      padding: 16px 0;
+    .heroGlyph svg {
+      width: 26px;
+      height: 26px;
     }
 
-    .postRow:hover {
-      padding-left: 0;
+    .searchBox {
+      width: 100%;
     }
 
-    .postRow time {
-      grid-column: 1 / -1;
-    }
-
-    .postCopy strong {
-      font-size: 15.5px;
-    }
-
-    .postCopy small {
-      font-size: 13px;
-    }
-
-    .postMeta em {
+    .searchHint {
       display: none;
+    }
+
+    .yearGroups {
+      gap: 40px;
+    }
+
+    .yearWatermark {
+      margin-bottom: 8px;
+      font-size: 46px;
     }
   }
 </style>

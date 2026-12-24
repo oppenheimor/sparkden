@@ -1,0 +1,266 @@
+---
+import { postDate, postExcerpt, postIsoDate, postPath, type PostEntry } from '../lib/posts';
+
+interface Props {
+  post: PostEntry;
+  dateFormat?: 'full' | 'month-day';
+  rowIndex?: number;
+  searchText?: string;
+}
+
+const { post, dateFormat = 'full', rowIndex = 0, searchText } = Astro.props;
+const excerpt = postExcerpt(post);
+const formattedDate =
+  dateFormat === 'month-day'
+    ? post.data.date.toISOString().slice(5, 10).replace('-', '.')
+    : postDate(post.data.date);
+---
+
+<a
+  class:list={['postRow', { isFullDate: dateFormat === 'full' }]}
+  href={postPath(post)}
+  style={`--row-i: ${Math.min(rowIndex, 10)}`}
+  data-post-item={searchText !== undefined ? '' : undefined}
+  data-search={searchText}
+>
+  <span class="postDateCell">
+    <i class="rowDot" aria-hidden="true"></i>
+    <time datetime={postIsoDate(post.data.date)}>{formattedDate}</time>
+  </span>
+  <span class="postCopy">
+    <strong>{post.data.title}</strong>
+    {excerpt && <small>{excerpt}</small>}
+  </span>
+  <span class="postMeta">
+    {post.data.duration && (
+      <em>
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="8" cy="8" r="5.75" stroke="currentColor" stroke-width="1.35" />
+          <path d="M8 5v3.25l2.1 1.25" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        {post.data.duration}
+      </em>
+    )}
+    <b class="rowArrow" aria-hidden="true">→</b>
+  </span>
+</a>
+
+<style>
+  .postRow {
+    position: relative;
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr) auto;
+    gap: 20px;
+    align-items: center;
+    padding: 18px 20px;
+    margin: 0 -20px;
+    overflow: hidden;
+    border: 1px solid transparent;
+    border-radius: 16px;
+    color: inherit;
+    text-decoration: none;
+    animation: postRowIn 0.6s var(--ease-out) calc(var(--row-i, 0) * 32ms) both;
+    transition: background 0.35s var(--ease-out), border-color 0.35s var(--ease-out), transform 0.35s var(--ease-out);
+  }
+
+  .postRow.isFullDate {
+    grid-template-columns: 122px minmax(0, 1fr) auto;
+  }
+
+  .postRow[hidden] {
+    display: none;
+  }
+
+  .postRow::before {
+    position: absolute;
+    top: 0;
+    right: 20px;
+    left: 20px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, oklch(0.93 0.004 90 / 0.22) 30%, oklch(0.93 0.004 90 / 0.08) 70%, transparent);
+    content: '';
+    opacity: 0;
+    transform: scaleX(0.35);
+    transform-origin: left;
+    transition: opacity 0.4s var(--ease-out), transform 0.55s var(--ease-out);
+  }
+
+  .postRow::after {
+    position: absolute;
+    right: 20px;
+    bottom: -3px;
+    left: 20px;
+    height: 1px;
+    background: oklch(0.2 0.005 90);
+    content: '';
+    pointer-events: none;
+    transition: opacity 0.25s var(--ease-out);
+  }
+
+  .postRow:last-child::after,
+  .postRow:hover::after {
+    opacity: 0;
+  }
+
+  .postRow:hover {
+    border-color: oklch(0.27 0.006 90);
+    background: linear-gradient(180deg, oklch(0.168 0.005 90 / 0.92) 0%, oklch(0.15 0.004 90 / 0.92) 100%);
+    transform: translateY(-1px);
+  }
+
+  .postRow:hover::before {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+
+  .postDateCell {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+  }
+
+  .rowDot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: oklch(0.36 0.006 90);
+    transition: background 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out), transform 0.35s var(--ease-out);
+  }
+
+  .postRow:hover .rowDot {
+    background: var(--ink);
+    box-shadow: 0 0 0 4px oklch(0.93 0.004 90 / 0.12);
+    transform: scale(1.2);
+  }
+
+  .postRow time {
+    color: var(--text-muted);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 12.5px;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+    transition: color 0.3s var(--ease-out);
+  }
+
+  .postRow:hover time {
+    color: var(--text-secondary);
+  }
+
+  .postCopy {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .postCopy strong {
+    color: var(--ink);
+    font-size: 16.5px;
+    font-weight: 560;
+    line-height: 1.45;
+    letter-spacing: -0.012em;
+  }
+
+  .postCopy small {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--text-muted);
+    font-size: 13.5px;
+    line-height: 1.6;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    transition: color 0.3s var(--ease-out);
+  }
+
+  .postRow:hover .postCopy small {
+    color: var(--text-secondary);
+  }
+
+  .postMeta {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    white-space: nowrap;
+  }
+
+  .postMeta em {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--text-muted);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-style: normal;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    opacity: 0.8;
+    transition: opacity 0.3s var(--ease-out), color 0.3s var(--ease-out);
+  }
+
+  .postMeta em svg {
+    width: 13px;
+    height: 13px;
+    opacity: 0.78;
+  }
+
+  .postRow:hover .postMeta em {
+    opacity: 1;
+    color: var(--text-secondary);
+  }
+
+  .rowArrow {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 400;
+    transition: border-color 0.35s var(--ease-out), background 0.35s var(--ease-out), color 0.35s var(--ease-out), transform 0.35s var(--ease-out);
+  }
+
+  .postRow:hover .rowArrow {
+    border-color: oklch(0.34 0.007 90);
+    background: oklch(0.21 0.006 90);
+    color: var(--ink);
+    transform: translateX(3px);
+  }
+
+  @keyframes postRowIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 760px) {
+    .postRow,
+    .postRow.isFullDate {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 6px 12px;
+      margin: 0 -10px;
+      padding: 14px 12px;
+    }
+
+    .postRow::after {
+      right: 12px;
+      left: 12px;
+    }
+
+    .postDateCell {
+      grid-column: 1 / -1;
+    }
+
+    .postCopy strong {
+      font-size: 15.5px;
+    }
+
+    .postCopy small {
+      font-size: 13px;
+    }
+
+    .postMeta em {
+      display: none;
+    }
+  }
+</style>

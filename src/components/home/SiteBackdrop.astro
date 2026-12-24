@@ -11,6 +11,7 @@ const { showProgress = true } = Astro.props;
 
 <GlobalCursor />
 <CoverLightbox />
+<div class="navProgress" data-nav-progress aria-hidden="true"></div>
 <div class="glow" aria-hidden="true"></div>
 <div class="orb orbOne" aria-hidden="true"></div>
 <div class="orb orbTwo" aria-hidden="true"></div>
@@ -38,6 +39,132 @@ const { showProgress = true } = Astro.props;
   addEventListener('scroll', updateProgress, { passive: true });
   addEventListener('resize', updateProgress);
   document.addEventListener('astro:page-load', updateProgress);
+
+  // Global Scroll Restoration + Entry Origin tracking across Astro ClientRouter
+  const SCROLL_KEY_PREFIX = 'sparkden:scroll:';
+  const ENTRY_KEY_PREFIX = 'sparkden:entry:';
+  const normalizePath = (pathname: string) => pathname.replace(/\/+$/, '') || '/';
+  const scrollKey = (pathname: string) => `${SCROLL_KEY_PREFIX}${normalizePath(pathname)}`;
+
+  const detailSectionOf = (pathname: string): 'posts' | 'tools' | 'weekly' | null => {
+    const p = normalizePath(pathname);
+    if (p.startsWith('/posts/') && p.length > '/posts/'.length) return 'posts';
+    if (p.startsWith('/tools/') && p.length > '/tools/'.length) return 'tools';
+    if (p.startsWith('/weekly/') && p.length > '/weekly/'.length) return 'weekly';
+    return null;
+  };
+
+  let pendingRestorePath: string | null = null;
+  let viaSmartBack = false;
+
+  const saveCurrentScroll = () => {
+    try {
+      sessionStorage.setItem(scrollKey(location.pathname), String(Math.round(window.scrollY)));
+    } catch {
+      // Ignore storage quota errors
+    }
+  };
+
+  const syncSmartBackLinks = () => {
+    document.querySelectorAll<HTMLAnchorElement>('[data-smart-back]').forEach((link) => {
+      const section = link.dataset.smartBack;
+      if (!section) return;
+      try {
+        const entry = sessionStorage.getItem(`${ENTRY_KEY_PREFIX}${section}`);
+        if (entry === '/') {
+          const tabMap: Record<string, string> = { posts: 'writing', tools: 'tools', weekly: 'weekly' };
+          link.setAttribute('href', tabMap[section] ? `/?garden=${tabMap[section]}` : '/');
+        } else if (entry === '/posts' || entry === '/tools') {
+          link.setAttribute('href', entry);
+        }
+      } catch {
+        // Keep server default href
+      }
+    });
+  };
+
+  syncSmartBackLinks();
+
+  document.addEventListener('click', (event) => {
+    const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('[data-smart-back], [data-home-return]');
+    if (!link) return;
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    viaSmartBack = true;
+    try {
+      const targetUrl = new URL(link.href, location.origin);
+      pendingRestorePath = normalizePath(targetUrl.pathname);
+    } catch {
+      pendingRestorePath = null;
+    }
+  }, true);
+
+  const getNavProgress = () => document.querySelector<HTMLElement>('[data-nav-progress]');
+
+  const startNavProgress = () => {
+    const bar = getNavProgress();
+    if (!bar) return;
+    bar.classList.remove('isDone');
+    bar.classList.add('isLoading');
+  };
+
+  const finishNavProgress = () => {
+    const bar = getNavProgress();
+    if (!bar) return;
+    bar.classList.remove('isLoading');
+    bar.classList.add('isDone');
+    setTimeout(() => bar.classList.remove('isDone'), 260);
+  };
+
+  document.addEventListener('astro:before-preparation', (event: Event) => {
+    startNavProgress();
+    saveCurrentScroll();
+    const navEvent = event as Event & { direction?: string; to?: URL };
+    const fromPath = normalizePath(location.pathname);
+    const toPath = navEvent.to ? normalizePath(navEvent.to.pathname) : '';
+
+    // Record the list/home entry page when first entering a detail flow
+    const fromDetail = detailSectionOf(fromPath);
+    const toDetail = toPath ? detailSectionOf(toPath) : null;
+    if (!fromDetail && toDetail) {
+      try {
+        sessionStorage.setItem(`${ENTRY_KEY_PREFIX}${toDetail}`, fromPath);
+      } catch {}
+    }
+
+    if (navEvent.direction === 'back' && toPath) {
+      pendingRestorePath = toPath;
+    } else if (!viaSmartBack) {
+      pendingRestorePath = null;
+    }
+    viaSmartBack = false;
+  });
+
+  const restoreScrollIfNeeded = (clearAfter: boolean) => {
+    const currentPath = normalizePath(location.pathname);
+    if (!pendingRestorePath || pendingRestorePath !== currentPath) return;
+    const key = scrollKey(currentPath);
+    if (clearAfter) pendingRestorePath = null;
+    try {
+      const raw = sessionStorage.getItem(key);
+      if (raw === null) return;
+      const targetY = Number(raw);
+      if (!Number.isFinite(targetY) || targetY <= 0) return;
+      window.scrollTo({ top: targetY, behavior: 'instant' as ScrollBehavior });
+      updateProgress();
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  document.addEventListener('astro:after-swap', () => {
+    syncSmartBackLinks();
+    restoreScrollIfNeeded(false);
+  });
+  document.addEventListener('astro:page-load', () => {
+    syncSmartBackLinks();
+    restoreScrollIfNeeded(true);
+    finishNavProgress();
+  });
 </script>
 
 <style>
@@ -55,12 +182,39 @@ const { showProgress = true } = Astro.props;
       linear-gradient(180deg, oklch(0.2 0.006 90 / 0.12), transparent 42%);
   }
 
+  .navProgress {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 200;
+    height: 2px;
+    background: linear-gradient(90deg, oklch(0.75 0.01 90 / 0.4), oklch(0.95 0.005 90));
+    opacity: 0;
+    pointer-events: none;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.2s ease-out, opacity 0.22s ease;
+  }
+
+  .navProgress.isLoading {
+    opacity: 1;
+    transform: scaleX(0.72);
+    transition: transform 1.8s cubic-bezier(0.1, 0.8, 0.2, 1), opacity 0.12s ease;
+  }
+
+  .navProgress.isDone {
+    opacity: 0;
+    transform: scaleX(1);
+    transition: transform 0.16s ease-out, opacity 0.22s ease 0.06s;
+  }
+
   .orb {
-    width: 34rem;
-    height: 34rem;
+    width: 38rem;
+    height: 38rem;
     border-radius: 50%;
-    background: radial-gradient(circle, oklch(0.72 0.006 90 / 0.055), transparent 70%);
-    filter: blur(28px);
+    background: radial-gradient(circle, oklch(0.72 0.006 90 / 0.05) 0%, oklch(0.72 0.006 90 / 0.02) 38%, transparent 70%);
+    will-change: transform;
     animation: drift 18s ease-in-out infinite alternate;
   }
 

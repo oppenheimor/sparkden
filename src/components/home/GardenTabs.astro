@@ -1,15 +1,21 @@
 ---
 import { getCollection } from 'astro:content';
-import { postDate, postExcerpt, postIsoDate, postPath, sortPosts } from '../../lib/posts';
+import PostRow from '../PostRow.astro';
+import { sortPosts } from '../../lib/posts';
 import { sortTools, toolPath } from '../../lib/tools';
 import { issueDate, issueLabel, sortWeekly, weeklyPath } from '../../lib/weekly';
 
-// 域名备案通过后，只需替换此处的产品入口。
-const shimoUrl = 'https://14.103.81.73/shimo/';
+const shimoUrl = 'https://www.sparkden.cn/shimo/';
 const mojiUrl = 'https://www.sparkden.cn/moji/';
 const xinfaUrl = 'https://www.sparkden.cn/xinfa/';
 const taxueUrl = 'https://www.sparkden.cn/taxue/';
 const fretcraftUrl = 'https://www.sparkden.cn/fretcraft/';
+
+const shimoIntroUrl = 'https://www.sparkden.cn/shimo/introduction';
+const mojiIntroUrl = 'https://www.sparkden.cn/moji/introduction';
+const xinfaIntroUrl = 'https://www.sparkden.cn/xinfa/introduction';
+const taxueIntroUrl = 'https://www.sparkden.cn/taxue/introduction';
+const fretcraftIntroUrl = 'https://www.sparkden.cn/fretcraft/introduction';
 
 const allPosts = sortPosts(await getCollection('posts', ({ data }) => data.published));
 const postPreview = allPosts.slice(0, 8);
@@ -37,74 +43,149 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
 
   <div id="panel-projects" class="panel panelProjects panelEnter" role="tabpanel" aria-labelledby="tab-projects">
     <article class="projectHitbox">
-      <a class="projectCard" href={fretcraftUrl} target="_blank" rel="noreferrer">
+      <div class="projectCard">
         <span class="projectNumber" aria-hidden="true">01</span>
         <div class="projectStage shimoStage">
           <img class="shimoPreview" src="/images/fretcraft-cover-detail.webp" alt="弦匠 FretCraft 产品封面，展示暖陶瓷工业拟真风吉他调音器、胡桃木琴头与精密刻度标尺" width="1536" height="1024" loading="lazy" decoding="async" />
         </div>
         <div class="projectInfo">
-          <span class="eyebrow">GUITAR UTILITY / 2026</span>
-          <h3>弦匠 FretCraft</h3>
-          <p>暖陶瓷工业拟真风吉他手随身工具，聚焦高精度 YIN 亚音分调音与多音色节拍器，内置真实木吉他实录采样与抗抖动锁绿确认体验。</p>
-          <span class="go">打开弦匠 <span aria-hidden="true">↗</span></span>
+          <div class="projectTitleRow">
+            <img class="projectIcon" src="/images/project-icons/fretcraft.webp" alt="" width="44" height="44" loading="lazy" decoding="async" />
+            <h3>弦匠 FretCraft</h3>
+          </div>
+          <p>暖陶瓷拟真风吉他随身工具，集高精度调音器与多音色节拍器于一身。</p>
+          <div class="projectActions">
+            <a class="projectBtn projectBtnPrimary" href={fretcraftUrl} target="_blank" rel="noreferrer">
+              <svg class="btnIcon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M9.5 3h3.5v3.5M13 3 7.5 8.5M11.5 9.25V12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1h2.75" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>打开弦匠</span>
+            </a>
+            <a class="projectBtn projectBtnSecondary" href={fretcraftIntroUrl} target="_blank" rel="noreferrer">
+              <svg class="btnIcon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M8 4.25c-1.15-.8-2.75-1.15-4.75-1.15v8.8c2 0 3.6.35 4.75 1.15 1.15-.8 2.75-1.15 4.75-1.15V3.1c-2 0-3.6.35-4.75 1.15Zm0 0v8.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>查看介绍</span>
+            </a>
+          </div>
         </div>
-      </a>
+      </div>
     </article>
     <article class="projectHitbox">
-      <a class="projectCard" href={taxueUrl} target="_blank" rel="noreferrer">
+      <div class="projectCard">
         <span class="projectNumber" aria-hidden="true">02</span>
         <div class="projectStage shimoStage">
           <img class="shimoPreview" src="/images/taxue-cover-detail.webp" alt="踏雪录产品封面，展示水墨影像画廊、按月时间轴与朱砂日期印章" width="1536" height="1024" loading="lazy" decoding="async" />
         </div>
         <div class="projectInfo">
-          <span class="eyebrow">LIFE GALLERY / 2026</span>
-          <h3>踏雪录</h3>
-          <p>把值得铭记的人生时刻装裱成水墨影像长卷，不设积分和打卡，用朱砂日期印章与东方横展长卷妥帖安放每一次出发。</p>
-          <span class="go">打开踏雪录 <span aria-hidden="true">↗</span></span>
+          <div class="projectTitleRow">
+            <img class="projectIcon" src="/images/project-icons/taxue.webp" alt="" width="44" height="44" loading="lazy" decoding="async" />
+            <h3>踏雪录</h3>
+          </div>
+          <p>把值得铭记的人生时刻装裱成水墨影像长卷，用朱砂印章安放每一次出发。</p>
+          <div class="projectActions">
+            <a class="projectBtn projectBtnPrimary" href={taxueUrl} target="_blank" rel="noreferrer">
+              <svg class="btnIcon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M9.5 3h3.5v3.5M13 3 7.5 8.5M11.5 9.25V12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1h2.75" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>打开踏雪录</span>
+            </a>
+            <a class="projectBtn projectBtnSecondary" href={taxueIntroUrl} target="_blank" rel="noreferrer">
+              <svg class="btnIcon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M8 4.25c-1.15-.8-2.75-1.15-4.75-1.15v8.8c2 0 3.6.35 4.75 1.15 1.15-.8 2.75-1.15 4.75-1.15V3.1c-2 0-3.6.35-4.75 1.15Zm0 0v8.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>查看介绍</span>
+            </a>
+          </div>
         </div>
-      </a>
+      </div>
     </article>
     <article class="projectHitbox">
-      <a class="projectCard" href={xinfaUrl} target="_blank" rel="noreferrer">
+      <div class="projectCard">
         <span class="projectNumber" aria-hidden="true">03</span>
         <div class="projectStage shimoStage">
           <img class="shimoPreview" src="/images/xinfa-cover-detail.webp" alt="心法产品封面，展示水墨牌阵术语卡片、门类标签与详卷抽屉" width="1536" height="1024" loading="lazy" decoding="async" />
         </div>
         <div class="projectInfo">
-          <span class="eyebrow">TERMINOLOGY CODEX / 2026</span>
-          <h3>心法</h3>
-          <p>把随手遇见的专业术语攒成能直接喊给 AI 的个人词谱，延续墨记水墨体系，支持多端同步、SSE 推流与云端托管 Agent Skill。</p>
-          <span class="go">打开心法 <span aria-hidden="true">↗</span></span>
+          <div class="projectTitleRow">
+            <img class="projectIcon" src="/images/project-icons/xinfa.svg" alt="" width="44" height="44" loading="lazy" decoding="async" />
+            <h3>心法</h3>
+          </div>
+          <p>把随手遇见的专业术语攒成个人词谱，支持多端同步与 Agent Skill 直接调用。</p>
+          <div class="projectActions">
+            <a class="projectBtn projectBtnPrimary" href={xinfaUrl} target="_blank" rel="noreferrer">
+              <svg class="btnIcon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M9.5 3h3.5v3.5M13 3 7.5 8.5M11.5 9.25V12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1h2.75" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>打开心法</span>
+            </a>
+            <a class="projectBtn projectBtnSecondary" href={xinfaIntroUrl} target="_blank" rel="noreferrer">
+              <svg class="btnIcon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M8 4.25c-1.15-.8-2.75-1.15-4.75-1.15v8.8c2 0 3.6.35 4.75 1.15 1.15-.8 2.75-1.15 4.75-1.15V3.1c-2 0-3.6.35-4.75 1.15Zm0 0v8.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>查看介绍</span>
+            </a>
+          </div>
         </div>
-      </a>
+      </div>
     </article>
     <article class="projectHitbox">
-      <a class="projectCard" href={mojiUrl} target="_blank" rel="noreferrer">
+      <div class="projectCard">
         <span class="projectNumber" aria-hidden="true">04</span>
         <div class="projectStage shimoStage">
           <img class="shimoPreview" src="/images/moji-cover-detail.webp" alt="墨记产品封面，展示 PC 端双栏工作台与移动端水墨卷宗列表" width="1536" height="1024" loading="lazy" decoding="async" />
         </div>
         <div class="projectInfo">
-          <span class="eyebrow">TASK JOURNAL / 2026</span>
-          <h3>墨记</h3>
-          <p>参照《影之刃零》任务菜单做的个人任务管理系统，把每天关掉的 AI 会话攒成任务卷宗，支持多端同步与 Agent Skill。</p>
-          <span class="go">打开墨记 <span aria-hidden="true">↗</span></span>
+          <div class="projectTitleRow">
+            <img class="projectIcon" src="/images/project-icons/moji.webp" alt="" width="44" height="44" loading="lazy" decoding="async" />
+            <h3>墨记</h3>
+          </div>
+          <p>水墨风个人任务卷宗，把日常开发与 AI 会话沉淀为可追踪的清晰进度。</p>
+          <div class="projectActions">
+            <a class="projectBtn projectBtnPrimary" href={mojiUrl} target="_blank" rel="noreferrer">
+              <svg class="btnIcon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M9.5 3h3.5v3.5M13 3 7.5 8.5M11.5 9.25V12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1h2.75" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>打开墨记</span>
+            </a>
+            <a class="projectBtn projectBtnSecondary" href={mojiIntroUrl} target="_blank" rel="noreferrer">
+              <svg class="btnIcon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M8 4.25c-1.15-.8-2.75-1.15-4.75-1.15v8.8c2 0 3.6.35 4.75 1.15 1.15-.8 2.75-1.15 4.75-1.15V3.1c-2 0-3.6.35-4.75 1.15Zm0 0v8.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>查看介绍</span>
+            </a>
+          </div>
         </div>
-      </a>
+      </div>
     </article>
     <article class="projectHitbox">
-      <a class="projectCard" href={shimoUrl} target="_blank" rel="noreferrer">
+      <div class="projectCard">
         <span class="projectNumber" aria-hidden="true">05</span>
         <div class="projectStage shimoStage">
           <img class="shimoPreview" src="/images/shimo-cover-detail.webp" alt="拾墨产品封面，展示品牌 Logo 与四本书的真实书架特写" width="1536" height="1024" loading="lazy" decoding="async" />
         </div>
         <div class="projectInfo">
-          <span class="eyebrow">READING NOTES / 2026</span>
-          <h3>拾墨</h3>
-          <p>拾起阅读片段，把微信读书的划线与想法整理进 flomo。先预览、再勾选，留下哪些内容，由你决定。</p>
-          <span class="go">打开拾墨 <span aria-hidden="true">↗</span></span>
+          <div class="projectTitleRow">
+            <img class="projectIcon" src="/images/project-icons/shimo.webp" alt="" width="44" height="44" loading="lazy" decoding="async" />
+            <h3>拾墨</h3>
+          </div>
+          <p>拾起微信读书的划线与想法整理进 flomo，先预览再勾选，留下真正想记的。</p>
+          <div class="projectActions">
+            <a class="projectBtn projectBtnPrimary" href={shimoUrl} target="_blank" rel="noreferrer">
+              <svg class="btnIcon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M9.5 3h3.5v3.5M13 3 7.5 8.5M11.5 9.25V12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1h2.75" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>打开拾墨</span>
+            </a>
+            <a class="projectBtn projectBtnSecondary" href={shimoIntroUrl} target="_blank" rel="noreferrer">
+              <svg class="btnIcon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M8 4.25c-1.15-.8-2.75-1.15-4.75-1.15v8.8c2 0 3.6.35 4.75 1.15 1.15-.8 2.75-1.15 4.75-1.15V3.1c-2 0-3.6.35-4.75 1.15Zm0 0v8.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>查看介绍</span>
+            </a>
+          </div>
         </div>
-      </a>
+      </div>
     </article>
   </div>
 
@@ -136,16 +217,11 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
   </div>
 
   <div id="panel-writing" class="panel writingPanel" role="tabpanel" aria-labelledby="tab-writing" hidden>
-    {postPreview.map((post) => (
-      <a class="articleRow" href={postPath(post)}>
-        <time datetime={postIsoDate(post.data.date)}>{postDate(post.data.date)}</time>
-        <span>
-          <strong>{post.data.title}</strong>
-          <small>{postExcerpt(post)}</small>
-        </span>
-        <b aria-hidden="true">→</b>
-      </a>
-    ))}
+    <div class="writingList">
+      {postPreview.map((post, idx) => (
+        <PostRow post={post} dateFormat="full" rowIndex={idx} />
+      ))}
+    </div>
     <a class="panelLink" href="/posts">查看全部 {allPosts.length} 篇文章 <span aria-hidden="true">→</span></a>
   </div>
 
@@ -216,7 +292,8 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
     if (!garden || garden.dataset.initialized === 'true') return;
     garden.dataset.initialized = 'true';
 
-    const tabs = Array.from(garden.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+  const tabs = Array.from(garden.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+  const sectionDigit = garden.querySelector<HTMLElement>('[data-section-digit]');
   const tabsDock = document.querySelector<HTMLElement>('[data-tabs-dock]');
   const tabsSentinel = document.querySelector<HTMLElement>('[data-tabs-sentinel]');
 
@@ -229,6 +306,8 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
   }
 
   const selectTab = (selected: HTMLButtonElement, shouldScroll = true, shouldPersist = true) => {
+    const selectedIndex = tabs.indexOf(selected);
+    if (sectionDigit && selectedIndex >= 0) sectionDigit.textContent = String(selectedIndex + 1);
     tabs.forEach((tab) => {
       const active = tab === selected;
       tab.classList.toggle('isActive', active);
@@ -243,6 +322,7 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
     if (shouldPersist) {
       const currentState = typeof history.state === 'object' && history.state !== null ? history.state : {};
       history.replaceState({ ...currentState, gardenTab: selected.id }, '');
+      try { sessionStorage.setItem('sparkden:home-tab', selected.id); } catch {}
     }
     if (shouldScroll) selected.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
   };
@@ -263,7 +343,12 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
   });
 
   const requestedTab = new URLSearchParams(location.search).get('garden');
-  const savedTab = tabs.find((tab) => tab.id === history.state?.gardenTab) ?? (requestedTab ? tabs.find((tab) => tab.id === `tab-${requestedTab}`) : undefined);
+  let sessionTabId: string | null = null;
+  try { sessionTabId = sessionStorage.getItem('sparkden:home-tab'); } catch {}
+  const savedTab =
+    (requestedTab ? tabs.find((tab) => tab.id === `tab-${requestedTab}`) : undefined) ??
+    tabs.find((tab) => tab.id === history.state?.gardenTab) ??
+    (sessionTabId ? tabs.find((tab) => tab.id === sessionTabId) : undefined);
   if (savedTab) selectTab(savedTab, false, false);
 
   const weeklyTrack = document.querySelector<HTMLElement>('[data-weekly-track]');
@@ -371,12 +456,11 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
     right: -0.05em;
     z-index: -1;
     display: flex;
-    color: transparent;
+    color: oklch(0.93 0.004 90 / 0.045);
     font-size: clamp(120px, 22vw, 220px);
     font-weight: 800;
     line-height: 1;
     letter-spacing: -0.04em;
-    -webkit-text-stroke: 1px oklch(0.72 0.08 245 / 0.16);
     user-select: none;
   }
 
@@ -483,37 +567,55 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
 
   .panelProjects {
     display: grid;
-    gap: 16px;
+    gap: 24px;
   }
 
   .projectCard {
     position: relative;
     display: grid;
-    min-height: 300px;
-    grid-template-columns: 1.15fr 1fr;
+    min-height: 360px;
+    grid-template-columns: 1.08fr 1fr;
     align-items: center;
-    gap: 36px;
-    padding: 22px 26px;
+    gap: 52px;
+    padding: 40px 44px;
     overflow: hidden;
-    border: 1px solid var(--hairline);
-    border-radius: 20px;
-    background: var(--canvas);
+    border: 1px solid oklch(0.25 0.006 90);
+    border-radius: 24px;
+    background: linear-gradient(180deg, oklch(0.162 0.005 90) 0%, oklch(0.145 0.004 90) 100%);
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.05), 0 14px 34px -22px oklch(0 0 0 / 0.7);
     color: inherit;
     text-decoration: none;
-    transition: transform 0.45s var(--ease-out), box-shadow 0.7s var(--ease-out), border-color 0.7s var(--ease-out);
+    transition: transform 0.45s var(--ease-out), box-shadow 0.65s var(--ease-out), border-color 0.65s var(--ease-out), background 0.65s var(--ease-out);
+  }
+
+  .projectHitbox:nth-child(even) .projectCard {
+    grid-template-columns: 1fr 1.08fr;
+  }
+
+  .projectHitbox:nth-child(even) .projectStage {
+    order: 2;
+  }
+
+  .projectHitbox:nth-child(even) .projectInfo {
+    order: 1;
   }
 
   .projectNumber {
     position: absolute;
-    bottom: 18px;
-    left: 28px;
-    color: transparent;
-    font-size: 42px;
+    right: 36px;
+    bottom: 24px;
+    color: oklch(0.93 0.004 90 / 0.075);
+    font-size: 46px;
     font-weight: 800;
     line-height: 1;
     letter-spacing: -0.02em;
-    -webkit-text-stroke: 1px oklch(0.72 0.08 245 / 0.18);
-    transition: transform 0.9s var(--ease-out);
+    user-select: none;
+    transition: transform 0.9s var(--ease-out), color 0.6s var(--ease-out);
+  }
+
+  .projectHitbox:nth-child(even) .projectNumber {
+    right: auto;
+    left: 36px;
   }
 
   .projectStage,
@@ -525,8 +627,10 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
     display: block;
     width: 100%;
     height: auto;
-    border: 1px solid var(--hairline);
-    border-radius: 10px;
+    border: 0;
+    border-radius: 14px;
+    box-shadow: 0 22px 46px -20px oklch(0 0 0 / 0.78), 0 0 0 1px oklch(1 0 0 / 0.06);
+    transition: transform 0.75s var(--ease-out), box-shadow 0.75s var(--ease-out);
   }
 
   .window {
@@ -586,34 +690,130 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
   .panelKicker {
     color: var(--text-muted);
     font-family: ui-monospace, "SF Mono", Menlo, monospace;
-    font-size: 11px;
-    letter-spacing: 0.12em;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+  }
+
+  .projectTitleRow {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0 0 18px;
+  }
+
+  .projectIcon {
+    display: block;
+    flex: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    object-fit: cover;
+    box-shadow: 0 6px 14px -6px oklch(0 0 0 / 0.65), 0 0 0 1px oklch(1 0 0 / 0.08);
   }
 
   .projectInfo h3 {
-    margin: 14px 0 12px;
-    font-size: clamp(30px, 4vw, 40px);
-    line-height: 0.95;
-    letter-spacing: -0.045em;
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    font-size: clamp(24px, 2.5vw, 30px);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .projectInfo h3::after {
+    position: absolute;
+    right: -4px;
+    bottom: 0.04em;
+    left: -4px;
+    z-index: -1;
+    height: 0.34em;
+    border-radius: 2px;
+    background: color-mix(in oklch, var(--highlight) 58%, transparent);
+    content: '';
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.65s var(--ease-out);
   }
 
   .projectInfo p {
-    max-width: 31ch;
-    margin: 0 0 28px;
+    max-width: 34ch;
+    margin: 0 0 26px;
     color: var(--text-secondary);
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.75;
   }
 
-  .go {
-    font-size: 12px;
-    letter-spacing: 0.08em;
+  .projectActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 24px;
   }
 
-  .go span {
-    display: inline-block;
-    margin-left: 6px;
-    transition: transform 0.5s var(--ease-out);
+  .projectBtn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 0;
+    border: 0;
+    background: transparent;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    transition: color 0.35s var(--ease-out);
+  }
+
+  .projectBtn::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 1px;
+    background: currentColor;
+    content: '';
+    opacity: 0.45;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.45s var(--ease-out), opacity 0.35s var(--ease-out);
+  }
+
+  .projectBtn:hover::after {
+    opacity: 0.85;
+    transform: scaleX(1);
+  }
+
+  .btnIcon {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    opacity: 0.82;
+    transition: transform 0.35s var(--ease-out), opacity 0.35s var(--ease-out);
+  }
+
+  .projectBtnPrimary {
+    color: var(--ink);
+  }
+
+  .projectBtnPrimary:hover .btnIcon {
+    opacity: 1;
+    transform: translate(1.5px, -1.5px);
+  }
+
+  .projectBtnSecondary {
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  .projectBtnSecondary:hover {
+    color: var(--ink);
+  }
+
+  .projectBtnSecondary:hover .btnIcon {
+    opacity: 1;
   }
 
   .quietLine {
@@ -1039,45 +1239,15 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
   }
 
   .writingPanel {
-    min-height: 510px;
-    padding-top: 38px;
+    min-height: 460px;
+    padding-top: 16px;
   }
 
-  .articleRow {
-    display: grid;
-    grid-template-columns: 110px 1fr 24px;
-    gap: 24px;
-    align-items: start;
-    padding: 32px 4px;
-    border-top: 1px solid var(--hairline);
-    border-bottom: 1px solid var(--hairline);
-    text-decoration: none;
-    transition: padding 0.7s var(--ease-out);
+  .writingList {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
   }
-
-  .articleRow time {
-    color: var(--text-muted);
-    font-family: ui-monospace, "SF Mono", Menlo, monospace;
-    font-size: 12px;
-  }
-
-  .articleRow strong {
-    display: block;
-    font-size: clamp(24px, 3.4vw, 32px);
-    line-height: 1.15;
-    letter-spacing: -0.03em;
-  }
-
-  .articleRow small {
-    display: block;
-    margin-top: 12px;
-    color: var(--text-secondary);
-    font-size: 14px;
-    font-weight: 400;
-    line-height: 1.7;
-  }
-
-  .articleRow b { font-size: 22px; font-weight: 400; }
 
   .weeklyPanel {
     padding-top: 22px;
@@ -1312,11 +1482,15 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
 
   @media (hover: hover) and (pointer: fine) {
     .tab:not(.isActive):hover { color: var(--text-secondary); opacity: 1; transform: translateY(-2px); }
-    .projectHitbox:hover .projectCard { border-color: oklch(0.48 0.11 250); box-shadow: 0 3px 6px var(--shadow), 0 26px 48px -18px var(--shadow); transform: translateY(-5px); }
+    .projectHitbox:hover .projectCard {
+      border-color: oklch(0.36 0.008 90);
+      box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.08), 0 4px 10px oklch(0 0 0 / 0.45), 0 28px 54px -22px oklch(0 0 0 / 0.85);
+      transform: translateY(-4px);
+    }
+    .projectHitbox:hover .shimoPreview { transform: scale(1.018); }
+    .projectHitbox:hover .projectInfo h3::after { transform: scaleX(1); }
     .projectHitbox:hover .window { transform: rotate(0deg) scale(1.02); }
-    .projectHitbox:hover .projectNumber { transform: translateY(-6px); }
-    .projectHitbox:hover .go span { transform: translateX(7px); }
-    .articleRow:hover { padding-left: 20px; }
+    .projectHitbox:hover .projectNumber { transform: translateY(-5px); color: oklch(0.93 0.004 90 / 0.13); }
     .weeklyIssueCard:hover .weeklyCardSurface { border-color: oklch(0.48 0.11 250); }
     .weeklyIssueCard:hover .weeklyCardCover img { transform: scale(1.04); }
     .weeklyIssueCard:hover .weeklyCardAction { background: var(--signal); color: var(--canvas); transform: translate(2px, -2px); }
@@ -1354,23 +1528,33 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
       font-size: clamp(24px, 7.5vw, 32px);
     }
 
-    .projectCard {
+    .panelProjects { gap: 18px; }
+
+    .projectCard,
+    .projectHitbox:nth-child(even) .projectCard {
       min-height: 0;
       grid-template-columns: 1fr;
-      gap: 18px;
-      padding: 18px 16px 24px;
+      gap: 22px;
+      padding: 20px 18px 26px;
+      border-radius: 20px;
     }
 
-    .projectStage { height: clamp(190px, 55vw, 260px); }
+    .projectHitbox:nth-child(even) .projectStage,
+    .projectHitbox:nth-child(even) .projectInfo { order: 0; }
+
+    .projectStage { height: auto; }
     .window { height: 100%; }
 
-    .projectInfo { padding: 0 6px 8px; }
-    .projectInfo h3 { margin-top: 12px; }
-    .projectInfo p { max-width: none; margin-bottom: 22px; }
+    .projectInfo { padding: 0 4px 6px; }
+    .projectTitleRow { gap: 12px; margin-bottom: 12px; }
+    .projectIcon { width: 36px; height: 36px; border-radius: 9px; }
+    .projectInfo p { max-width: none; margin-bottom: 18px; font-size: 14px; }
 
-    .projectNumber {
+    .projectNumber,
+    .projectHitbox:nth-child(even) .projectNumber {
+      right: 18px;
       bottom: 16px;
-      left: 18px;
+      left: auto;
       font-size: 34px;
     }
 
@@ -1422,14 +1606,6 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
       margin-top: 28px;
       font-size: 14px;
     }
-
-    .articleRow {
-      grid-template-columns: 1fr 20px;
-      gap: 14px;
-      padding: 26px 0;
-    }
-
-    .articleRow time { grid-column: 1 / -1; }
 
     .weeklyStage {
       min-height: 0;

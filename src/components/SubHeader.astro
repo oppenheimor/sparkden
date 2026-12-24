@@ -1,91 +1,181 @@
 ---
 interface Props {
-  section: 'weekly' | 'tools' | 'posts';
+  section?: 'weekly' | 'tools' | 'posts';
+  mode?: 'list' | 'detail';
+  backHref?: string;
+  backLabel?: string;
 }
 
-const { section } = Astro.props;
+const { section = 'posts', mode = 'list', backHref, backLabel = '返回上一页' } = Astro.props;
 
-const links = [
-  { href: '/posts', label: '文章', key: 'posts' },
-  { href: '/?garden=weekly#garden', label: '周刊', key: 'weekly' },
-  { href: '/tools', label: '工具箱', key: 'tools' },
-];
+const homeTabMap: Record<string, string> = {
+  posts: '/?garden=writing',
+  tools: '/?garden=tools',
+  weekly: '/?garden=weekly',
+};
+
+const listHomeHref = homeTabMap[section] ?? '/';
+const resolvedBackHref = backHref ?? (section === 'tools' ? '/tools' : section === 'weekly' ? '/?garden=weekly' : '/posts');
 ---
 
-<header class="subHeader">
-  <a class="identity" href="/" aria-label="返回 Oppenheimor 首页" data-home-return>
-    <span class="dot" aria-hidden="true"></span>OPPENHEIMOR®
-  </a>
-  <nav aria-label="站点导航">
-    {links.map((link) => (
-      <a href={link.href} aria-current={section === link.key ? 'page' : undefined} class:list={[{ isCurrent: section === link.key }]}>{link.label}</a>
-    ))}
-    <a href="https://github.com/oppenheimor" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-  </nav>
+<header class:list={['subHeader', { isDetail: mode === 'detail' }]}>
+  {mode === 'detail' ? (
+    <div class="detailNavGroup">
+      <a class="homeAvatarBtn" href="/" aria-label="返回首页" title="返回首页">
+        <img class="homeCat" src="/favicon-cat.png?v=2" alt="" width="24" height="24" />
+      </a>
+      <a
+        class="backActionBtn"
+        href={resolvedBackHref}
+        aria-label={backLabel}
+        data-smart-back={section}
+      >
+        <svg class="backArrow" viewBox="0 0 16 16" width="15" height="15" fill="none" aria-hidden="true">
+          <path d="M13 8H3.5M7.25 4.25 3.5 8l3.75 3.75" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>返回</span>
+      </a>
+    </div>
+  ) : (
+    <a class="homeMark" href={listHomeHref} aria-label="返回首页" title="返回首页" data-home-return>
+      <svg class="homeArrow" viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
+        <path d="M13 8H3.5M7.25 4.25 3.5 8l3.75 3.75" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <img class="homeCat" src="/favicon-cat.png?v=2" alt="" width="28" height="28" />
+    </a>
+  )}
 </header>
-
-<script>
-  document.querySelectorAll<HTMLAnchorElement>('[data-home-return]').forEach((link) => {
-    link.addEventListener('click', (event) => {
-      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-
-      try {
-        const previous = new URL(document.referrer);
-        if (history.length > 1 && previous.origin === location.origin && previous.pathname === '/') {
-          event.preventDefault();
-          history.back();
-        }
-      } catch {
-        // Keep the normal home link as a safe fallback when there is no usable referrer.
-      }
-    });
-  });
-</script>
 
 <style>
   .subHeader {
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 24px;
-    padding-top: 34px;
-    color: var(--text-secondary);
-    font-size: 12px;
-    letter-spacing: 0.1em;
+    align-items: center;
+    padding-top: 28px;
   }
 
-  .identity,
-  nav a {
-    color: inherit;
-    text-decoration: none;
-    transition: color 0.45s var(--ease-out);
+  .subHeader.isDetail {
+    padding-top: 0;
   }
 
-  .identity { white-space: nowrap; }
+  .detailNavGroup {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
 
-  .dot {
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    margin-right: 10px;
-    border: 1.5px solid var(--ink);
+  .homeAvatarBtn {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid oklch(0.32 0.007 90);
     border-radius: 50%;
-    background: var(--signal);
-    box-shadow: 0 0 14px oklch(0.8 0.006 90 / 0.22);
+    background: linear-gradient(180deg, oklch(0.19 0.005 90) 0%, oklch(0.16 0.004 90) 100%);
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.07);
+    text-decoration: none;
+    transition: border-color 0.3s var(--ease-out), background 0.3s var(--ease-out), transform 0.3s var(--ease-out);
   }
 
-  nav { display: flex; gap: 22px; }
-  a:hover { color: var(--ink); }
-  nav a.isCurrent { color: var(--ink); }
+  .homeAvatarBtn:hover {
+    border-color: oklch(0.46 0.009 90);
+    background: linear-gradient(180deg, oklch(0.22 0.006 90) 0%, oklch(0.185 0.005 90) 100%);
+  }
+
+  .homeAvatarBtn:hover .homeCat {
+    transform: rotate(-8deg) scale(1.06);
+  }
+
+  .backActionBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 34px;
+    padding: 0 13px 0 11px;
+    border: 1px solid oklch(0.32 0.007 90);
+    border-radius: 999px;
+    background: linear-gradient(180deg, oklch(0.19 0.005 90) 0%, oklch(0.16 0.004 90) 100%);
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.07);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    text-decoration: none;
+    transition: border-color 0.3s var(--ease-out), background 0.3s var(--ease-out), transform 0.3s var(--ease-out);
+  }
+
+  .backArrow {
+    display: block;
+    width: 15px;
+    height: 15px;
+    transition: transform 0.3s var(--ease-out);
+  }
+
+  .backActionBtn:hover {
+    border-color: oklch(0.46 0.009 90);
+    background: linear-gradient(180deg, oklch(0.22 0.006 90) 0%, oklch(0.185 0.005 90) 100%);
+  }
+
+  .backActionBtn:hover .backArrow {
+    transform: translateX(-2px);
+  }
+
+  .homeMark {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px;
+    border: 1px solid oklch(0.32 0.007 90);
+    border-radius: 999px;
+    background: linear-gradient(180deg, oklch(0.19 0.005 90) 0%, oklch(0.16 0.004 90) 100%);
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.07);
+    color: var(--ink);
+    text-decoration: none;
+    transition: border-color 0.3s var(--ease-out), background 0.3s var(--ease-out), transform 0.3s var(--ease-out);
+  }
+
+  .homeArrow {
+    display: block;
+    width: 15px;
+    height: 15px;
+    transition: transform 0.3s var(--ease-out);
+  }
+
+  .homeCat {
+    display: block;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    object-fit: cover;
+    transition: transform 0.35s var(--ease-out);
+  }
+
+  .homeMark:hover {
+    border-color: oklch(0.46 0.009 90);
+    background: linear-gradient(180deg, oklch(0.22 0.006 90) 0%, oklch(0.185 0.005 90) 100%);
+  }
+
+  .homeMark:hover .homeArrow {
+    transform: translateX(-2px);
+  }
+
+  .homeMark:hover .homeCat {
+    transform: rotate(-8deg) scale(1.06);
+  }
 
   @media (max-width: 700px) {
-    .subHeader {
-      padding-top: 22px;
-      font-size: 10px;
-      letter-spacing: 0.07em;
+    .subHeader:not(.isDetail) {
+      padding-top: 20px;
     }
 
-    nav { gap: 13px; }
-    .dot { width: 6px; height: 6px; margin-right: 7px; }
+    .homeMark {
+      padding: 4px 8px;
+      gap: 6px;
+    }
+
+    .homeCat {
+      width: 22px;
+      height: 22px;
+    }
   }
 </style>

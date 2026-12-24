@@ -6,20 +6,32 @@ const headings = Astro.props.headings.filter(({ depth }) => depth === 2 || depth
 {headings.length > 0 && (
   <weekly-outline>
     <details class="outlinePanel" open>
-      <summary>文章大纲 <span class="outlineToggle" aria-hidden="true">⌄</span></summary>
+      <summary>
+        <span class="outlineTitle">文章大纲</span>
+        <span class="outlineControls">
+          <button class="outlineCollapseBtn" type="button" data-outline-collapse aria-label="折叠大纲" title="折叠大纲">
+            <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <rect x="2.5" y="3" width="13" height="12" rx="2.2" stroke="currentColor" stroke-width="1.35" />
+              <path d="M6.75 3v12M11.5 7.25 9.75 9l1.75 1.75" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <span class="outlineToggle" aria-hidden="true">⌄</span>
+        </span>
+      </summary>
       <nav class="outlineScroll" aria-label="文章大纲">
         <div class="outlineTree">
           <svg class="outlineRail" aria-hidden="true"><path class="railBase" /><path class="railProgress" /></svg>
           <span class="outlineStartMarker" aria-hidden="true"></span>
           <span class="outlineFlower" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none">
-              <g fill="var(--highlight)" stroke="var(--signal)" stroke-width=".6">
-                <circle cx="12" cy="5.8" r="3.6"/><circle cx="17.4" cy="8.9" r="3.6"/>
-                <circle cx="17.4" cy="15.1" r="3.6"/><circle cx="12" cy="18.2" r="3.6"/>
-                <circle cx="6.6" cy="15.1" r="3.6"/><circle cx="6.6" cy="8.9" r="3.6"/>
+              <circle cx="12" cy="12" r="10.5" fill="var(--canvas)" />
+              <g fill="var(--ink)">
+                <ellipse cx="7.4" cy="10.3" rx="1.65" ry="2.15" transform="rotate(-22 7.4 10.3)" />
+                <ellipse cx="10.4" cy="7.5" rx="1.6" ry="2.2" transform="rotate(-7 10.4 7.5)" />
+                <ellipse cx="13.6" cy="7.5" rx="1.6" ry="2.2" transform="rotate(7 13.6 7.5)" />
+                <ellipse cx="16.6" cy="10.3" rx="1.65" ry="2.15" transform="rotate(22 16.6 10.3)" />
+                <path d="M12 11.4c-2.25 0-4.45 1.85-4.45 3.85 0 1.4 1.05 2.25 2.45 2.25.85 0 1.35-.35 2-.35s1.15.35 2 .35c1.4 0 2.45-.85 2.45-2.25 0-2-2.2-3.85-4.45-3.85Z" />
               </g>
-              <circle cx="12" cy="12" r="3.4" fill="var(--canvas)" stroke="var(--ink)" stroke-width=".8"/>
-              <circle cx="12" cy="12" r="1.3" fill="var(--signal)"/>
             </svg>
           </span>
           {headings.map(({ slug, text, depth }) => (
@@ -30,6 +42,13 @@ const headings = Astro.props.headings.filter(({ depth }) => depth === 2 || depth
         </div>
       </nav>
     </details>
+    <button class="outlineExpandBtn" type="button" data-outline-expand aria-label="展开文章大纲" title="展开文章大纲">
+      <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <rect x="2.5" y="3" width="13" height="12" rx="2.2" stroke="currentColor" stroke-width="1.35" />
+        <path d="M6.75 3v12M9.75 7.25 11.5 9l-1.75 1.75" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span>大纲</span>
+    </button>
   </weekly-outline>
 )}
 
@@ -37,18 +56,22 @@ const headings = Astro.props.headings.filter(({ depth }) => depth === 2 || depth
   class WeeklyOutline extends HTMLElement {
     private cleanup?: () => void;
     connectedCallback() {
-      const panel = this.querySelector('details')!;
-      const scroller = this.querySelector<HTMLElement>('.outlineScroll')!;
-      const tree = this.querySelector<HTMLElement>('.outlineTree')!;
-      const flower = this.querySelector<HTMLElement>('.outlineFlower')!;
-      const startMarker = this.querySelector<HTMLElement>('.outlineStartMarker')!;
-      const rail = this.querySelector<SVGSVGElement>('.outlineRail')!;
-      const base = this.querySelector<SVGPathElement>('.railBase')!;
-      const progress = this.querySelector<SVGPathElement>('.railProgress')!;
+      const panel = this.querySelector('details');
+      const scroller = this.querySelector<HTMLElement>('.outlineScroll');
+      const tree = this.querySelector<HTMLElement>('.outlineTree');
+      const flower = this.querySelector<HTMLElement>('.outlineFlower');
+      const startMarker = this.querySelector<HTMLElement>('.outlineStartMarker');
+      const rail = this.querySelector<SVGSVGElement>('.outlineRail');
+      const base = this.querySelector<SVGPathElement>('.railBase');
+      const progress = this.querySelector<SVGPathElement>('.railProgress');
+      const article = document.querySelector<HTMLElement>('[data-article-root], .postArticle, .weeklyArticle');
+      const title = article?.querySelector('h1');
+      if (!panel || !scroller || !tree || !flower || !startMarker || !rail || !base || !progress || !article || !title) {
+        return;
+      }
+
       const links = Array.from(this.querySelectorAll<HTMLAnchorElement>('[data-heading-id]'));
-      const headings = links.map(link => document.getElementById(link.dataset.headingId!)!);
-      const article = document.querySelector<HTMLElement>('.weeklyArticle')!;
-      const title = article.querySelector('h1')!;
+      const headings = links.map(link => document.getElementById(link.dataset.headingId!));
       const desktop = matchMedia('(min-width: 1200px)');
       const reduced = matchMedia('(prefers-reduced-motion: reduce)');
       const controller = new AbortController();
@@ -59,6 +82,15 @@ const headings = Astro.props.headings.filter(({ depth }) => depth === 2 || depth
       let paths: string[] = [];
       let targetId: string | null = null;
       let targetTimer: ReturnType<typeof setTimeout>;
+      let scrollHideTimer: ReturnType<typeof setTimeout>;
+
+      const showScrollbarTemporarily = () => {
+        scroller.classList.add('isScrolling');
+        clearTimeout(scrollHideTimer);
+        scrollHideTimer = setTimeout(() => {
+          scroller.classList.remove('isScrolling');
+        }, 700);
+      };
 
       const reveal = (index: number) => {
         if (index < 0 || !panel.open) return;
@@ -69,6 +101,7 @@ const headings = Astro.props.headings.filter(({ depth }) => depth === 2 || depth
         else if (bottom > scroller.scrollTop + scroller.clientHeight - 12)
           scroller.scrollTop = bottom - scroller.clientHeight + 12;
       };
+
       const select = (index: number, force = false) => {
         if (index === active && !force) return;
         active = index;
@@ -81,25 +114,36 @@ const headings = Astro.props.headings.filter(({ depth }) => depth === 2 || depth
         if (points[index]) flower.style.transform = `translate(${points[index].x - 9}px, ${points[index].y - 9}px)`;
         reveal(index);
       };
+
       const update = () => {
         frame = 0;
-        const readingLine = Math.min(160, innerHeight * .22);
+        const readingLine = Math.min(160, innerHeight * 0.22);
         let index = 0;
         headings.forEach((heading, i) => {
           if (heading && heading.getBoundingClientRect().top <= readingLine) index = i;
         });
-        if (scrollY > 0 && Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 2) index = links.length - 1;
-        if (targetId) index = links.findIndex(link => link.dataset.headingId === targetId);
+        if (scrollY > 0 && Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 2) {
+          index = links.length - 1;
+        }
+        if (targetId) {
+          const found = links.findIndex(link => link.dataset.headingId === targetId);
+          if (found >= 0) index = found;
+        }
         select(index);
       };
+
       const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+
       const layout = () => {
         if (desktop.matches) {
           const titleTop = title.getBoundingClientRect().top + scrollY;
-          this.style.setProperty('--outline-top', `${Math.max(24, Math.min(titleTop, innerHeight - 180))}px`);
+          this.style.setProperty('--outline-top', `${Math.max(40, Math.min(titleTop, innerHeight - 220))}px`);
         }
         if (!panel.open) return;
-        points = links.map(link => ({ x: link.classList.contains('nested') ? 25 : 15, y: link.offsetTop + link.offsetHeight / 2 }));
+        points = links.map(link => ({
+          x: link.classList.contains('nested') ? 25 : 15,
+          y: link.offsetTop + link.offsetHeight / 2,
+        }));
         let path = '';
         paths = points.map((point, i) => {
           if (!i) path = `M ${point.x} ${point.y}`;
@@ -109,7 +153,7 @@ const headings = Astro.props.headings.filter(({ depth }) => depth === 2 || depth
               path += ` L ${point.x} ${point.y}`;
             } else {
               const distance = point.y - prev.y;
-              const bend = Math.max(24, Math.min(72, distance * .52));
+              const bend = Math.max(24, Math.min(72, distance * 0.52));
               path += ` C ${prev.x} ${prev.y + bend}, ${point.x} ${point.y - bend}, ${point.x} ${point.y}`;
             }
           }
@@ -121,8 +165,47 @@ const headings = Astro.props.headings.filter(({ depth }) => depth === 2 || depth
         select(active, true);
         schedule();
       };
-      const changeMode = () => { panel.open = desktop.matches; layout(); };
+
+      const collapseBtn = this.querySelector<HTMLButtonElement>('[data-outline-collapse]');
+      const expandBtn = this.querySelector<HTMLButtonElement>('[data-outline-expand]');
+      const STORAGE_KEY = 'sparkden:outline-collapsed';
+
+      const setDesktopCollapsed = (collapsed: boolean, persist = true) => {
+        if (!desktop.matches) {
+          document.documentElement.removeAttribute('data-outline-collapsed');
+          return;
+        }
+        if (collapsed) document.documentElement.setAttribute('data-outline-collapsed', 'true');
+        else document.documentElement.removeAttribute('data-outline-collapsed');
+        if (persist) {
+          try { localStorage.setItem(STORAGE_KEY, collapsed ? '1' : '0'); } catch {}
+        }
+        if (!collapsed) requestAnimationFrame(layout);
+      };
+
+      const changeMode = () => {
+        panel.open = desktop.matches;
+        if (desktop.matches) {
+          let saved = false;
+          try { saved = localStorage.getItem(STORAGE_KEY) === '1'; } catch {}
+          setDesktopCollapsed(saved, false);
+        } else {
+          document.documentElement.removeAttribute('data-outline-collapsed');
+        }
+        layout();
+      };
       const unlock = () => { targetId = null; clearTimeout(targetTimer); schedule(); };
+
+      collapseBtn?.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        setDesktopCollapsed(true);
+      }, { signal });
+
+      expandBtn?.addEventListener('click', () => {
+        setDesktopCollapsed(false);
+      }, { signal });
+
       this.addEventListener('click', event => {
         if (desktop.matches && (event.target as Element).closest('summary')) { event.preventDefault(); return; }
         const link = (event.target as Element).closest<HTMLAnchorElement>('[data-heading-id]');
@@ -136,10 +219,15 @@ const headings = Astro.props.headings.filter(({ depth }) => depth === 2 || depth
         if (!desktop.matches) panel.open = false;
         heading.setAttribute('tabindex', '-1');
         heading.focus({ preventScroll: true });
-        window.scrollTo({ top: Math.max(0, heading.getBoundingClientRect().top + scrollY - Math.min(140, innerHeight * .18)), behavior: reduced.matches ? 'instant' : 'smooth' });
+        window.scrollTo({
+          top: Math.max(0, heading.getBoundingClientRect().top + scrollY - Math.min(140, innerHeight * 0.18)),
+          behavior: reduced.matches ? 'instant' : 'smooth',
+        });
         select(links.indexOf(link));
         targetTimer = setTimeout(unlock, 1400);
       }, { signal });
+
+      scroller.addEventListener('scroll', showScrollbarTemporarily, { passive: true, signal });
       window.addEventListener('scroll', schedule, { passive: true, signal });
       window.addEventListener('scrollend', unlock, { signal });
       window.addEventListener('wheel', unlock, { passive: true, signal });
@@ -151,11 +239,19 @@ const headings = Astro.props.headings.filter(({ depth }) => depth === 2 || depth
       window.addEventListener('hashchange', unlock, { signal });
       panel.addEventListener('toggle', layout, { signal });
       desktop.addEventListener('change', changeMode, { signal });
+
       const observer = new ResizeObserver(layout);
       observer.observe(article);
       observer.observe(tree);
       changeMode();
-      this.cleanup = () => { controller.abort(); observer.disconnect(); cancelAnimationFrame(frame); clearTimeout(targetTimer); };
+      this.cleanup = () => {
+        controller.abort();
+        observer.disconnect();
+        cancelAnimationFrame(frame);
+        clearTimeout(targetTimer);
+        clearTimeout(scrollHideTimer);
+        document.documentElement.removeAttribute('data-outline-collapsed');
+      };
     }
     disconnectedCallback() { this.cleanup?.(); }
   }
@@ -163,12 +259,129 @@ const headings = Astro.props.headings.filter(({ depth }) => depth === 2 || depth
 </script>
 
 <style>
-  weekly-outline { position: fixed; left: max(32px, calc((100vw - 1360px) / 2 + 32px)); top: var(--outline-top, 140px); width: 240px; z-index: 20; }
+  weekly-outline {
+    position: fixed;
+    left: max(32px, calc((100vw - 1360px) / 2 + 32px));
+    top: var(--outline-top, 140px);
+    width: 236px;
+    z-index: 20;
+  }
+
   .outlinePanel { display: flex; flex-direction: column; }
-  summary { display: flex; align-items: center; justify-content: space-between; padding: 0 12px 16px; color: var(--text-secondary); font-size: 12px; letter-spacing: .08em; list-style: none; }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px 14px 12px;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    list-style: none;
+  }
   summary::-webkit-details-marker { display: none; }
+  .outlineControls { display: inline-flex; align-items: center; gap: 6px; }
   .outlineToggle { display: none; }
-  .outlineScroll { max-height: calc(100dvh - var(--outline-top, 140px) - 60px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--hairline) transparent; }
+
+  .outlineCollapseBtn {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: border-color 0.25s var(--ease-out), background 0.25s var(--ease-out), color 0.25s var(--ease-out);
+  }
+
+  .outlineCollapseBtn:hover {
+    border-color: oklch(0.28 0.006 90);
+    background: oklch(0.175 0.005 90);
+    color: var(--ink);
+  }
+
+  .outlineCollapseBtn svg,
+  .outlineExpandBtn svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .outlineExpandBtn {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 15px;
+    border: 1px solid oklch(0.34 0.007 90);
+    border-radius: 999px;
+    background: linear-gradient(180deg, oklch(0.195 0.005 90) 0%, oklch(0.165 0.004 90) 100%);
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.07), 0 8px 20px -12px oklch(0 0 0 / 0.75);
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 13.5px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    transition: border-color 0.25s var(--ease-out), background 0.25s var(--ease-out), transform 0.25s var(--ease-out);
+  }
+
+  .outlineExpandBtn svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .outlineExpandBtn:hover {
+    border-color: oklch(0.48 0.009 90);
+    background: linear-gradient(180deg, oklch(0.23 0.006 90) 0%, oklch(0.19 0.005 90) 100%);
+    transform: translateY(-1px);
+  }
+
+  @media (min-width: 1200px) {
+    :global(html[data-outline-collapsed='true']) weekly-outline {
+      width: auto;
+    }
+    :global(html[data-outline-collapsed='true']) .outlinePanel {
+      display: none;
+    }
+    :global(html[data-outline-collapsed='true']) .outlineExpandBtn {
+      display: inline-flex;
+    }
+  }
+
+  .outlineScroll {
+    max-height: calc(100dvh - var(--outline-top, 140px) - 60px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 6px;
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+    transition: scrollbar-color 0.35s ease;
+  }
+
+  .outlineScroll.isScrolling {
+    scrollbar-color: oklch(0.42 0.008 90 / 0.55) transparent;
+  }
+
+  .outlineScroll::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .outlineScroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .outlineScroll::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: transparent;
+    transition: background 0.35s ease;
+  }
+
+  .outlineScroll.isScrolling::-webkit-scrollbar-thumb {
+    background: oklch(0.42 0.008 90 / 0.55);
+  }
+
   .outlineTree { position: relative; }
   .outlineRail { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
   .railBase, .railProgress { fill: none; stroke-width: 1.5; stroke-linecap: round; }
@@ -179,17 +392,18 @@ const headings = Astro.props.headings.filter(({ depth }) => depth === 2 || depth
   .outlineFlower { position: absolute; left: 0; top: 0; width: 18px; height: 18px; pointer-events: none; transition: transform .4s var(--ease-out); z-index: 2; }
   .outlineFlower[hidden] { display: none; }
   .outlineFlower svg { display: block; width: 100%; height: 100%; }
-  .outlineLink { display: block; position: relative; padding: 10px 10px 10px 36px; border-radius: 5px; color: var(--text-secondary); font-size: 13px; line-height: 1.6; text-decoration: none; overflow-wrap: anywhere; transition: color .25s, background .25s; }
-  .outlineLink.nested { padding-left: 46px; font-size: 13px; color: var(--text-secondary); }
+  .outlineLink { display: block; position: relative; padding: 9px 10px 9px 36px; border-radius: 5px; color: var(--text-muted); font-size: 13px; line-height: 1.55; text-decoration: none; overflow-wrap: anywhere; transition: color .25s, background .25s; }
+  .outlineLink.nested { padding-left: 46px; font-size: 12.5px; color: var(--text-muted); }
   .outlineLink:hover { color: var(--ink); }
   .outlineLink[aria-current] { color: var(--ink); font-weight: 600; }
   .outlineLink:focus-visible, summary:focus-visible { outline: 2px solid var(--signal); outline-offset: -2px; }
   @media (min-width: 1200px) { summary { cursor: default; } }
   @media (max-width: 1199px) {
     weekly-outline { top: 16px; left: 20px; width: min(300px, calc(100vw - 40px)); }
-    .outlinePanel { width: max-content; max-width: 100%; border: 1px solid var(--hairline); border-radius: 6px; background: var(--surface-raised); }
+    .outlinePanel { width: max-content; max-width: 100%; border: 1px solid var(--hairline); border-radius: 8px; background: var(--surface-raised); }
     .outlinePanel[open] { width: 100%; box-shadow: 0 16px 32px -20px var(--shadow); }
-    summary { gap: 24px; padding: 12px 14px; color: var(--text-secondary); cursor: pointer; }
+    summary { gap: 24px; padding: 12px 14px; color: var(--ink); cursor: pointer; }
+    .outlineCollapseBtn, .outlineExpandBtn { display: none !important; }
     .outlineToggle { display: inline; }
     .outlinePanel[open] .outlineToggle { transform: rotate(180deg); }
     .outlineScroll { max-height: min(60dvh, 480px); margin: 0 8px 8px; }

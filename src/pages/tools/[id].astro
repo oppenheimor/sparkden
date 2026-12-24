@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
+import { ClientRouter } from 'astro:transitions';
 import SiteBackdrop from '../../components/home/SiteBackdrop.astro';
 import SubHeader from '../../components/SubHeader.astro';
 import { tracePlatform } from '../../lib/tools';
@@ -26,15 +27,17 @@ const year = new Date().getFullYear();
     <meta name="description" content={description} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#111111" />
+    <ClientRouter />
     <link rel="icon" href="/favicon-cat.png?v=2" type="image/png" />
     <title>{title}</title>
   </head>
   <body>
     <SiteBackdrop />
     <div class="site-column detailColumn">
-      <SubHeader section="tools" />
+      <div style="padding-top: 28px; margin-bottom: 32px;">
+        <SubHeader section="tools" mode="detail" backHref="/tools" backLabel="返回工具箱" />
+      </div>
       <main>
-        <a class="backLink" href="/tools"><span aria-hidden="true">←</span> 返回工具箱</a>
 
         <header class:list={['toolHeading', { isRetired: tool.data.retired }]}>
           <div class="headingMeta">

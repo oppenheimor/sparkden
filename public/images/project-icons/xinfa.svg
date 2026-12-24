@@ -1,0 +1,43 @@
+<svg width="512" height="512" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="xf-bg" cx="26%" cy="20%" r="82%">
+      <stop offset="0%" stop-color="#282e3b" />
+      <stop offset="52%" stop-color="#171b24" />
+      <stop offset="100%" stop-color="#0e1118" />
+    </radialGradient>
+    <radialGradient id="xf-mist" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#eceff4" stop-opacity="0.16" />
+      <stop offset="65%" stop-color="#eceff4" stop-opacity="0.03" />
+      <stop offset="100%" stop-color="#eceff4" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="xf-arc" x1="18" y1="22" x2="110" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f5f7fb" stop-opacity="0.96" />
+      <stop offset="55%" stop-color="#cdd4e2" stop-opacity="0.82" />
+      <stop offset="100%" stop-color="#8b95a8" stop-opacity="0.38" />
+    </linearGradient>
+    <linearGradient id="xf-glint" x1="24" y1="104" x2="104" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#eceff4" stop-opacity="0" />
+      <stop offset="35%" stop-color="#d9e1ee" stop-opacity="0.5" />
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.95" />
+      <stop offset="68%" stop-color="#d9e1ee" stop-opacity="0.42" />
+      <stop offset="100%" stop-color="#eceff4" stop-opacity="0" />
+    </linearGradient>
+    <radialGradient id="xf-core" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+      <stop offset="55%" stop-color="#e4e9f2" stop-opacity="0.92" />
+      <stop offset="100%" stop-color="#9aa5b8" stop-opacity="0.65" />
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" rx="26" fill="url(#xf-bg)" />
+  <rect x="8" y="8" width="112" height="112" rx="20" stroke="rgba(226, 232, 242, 0.08)" stroke-width="1" />
+  <circle cx="64" cy="64" r="46" fill="url(#xf-mist)" />
+  <path d="M 30 78 C 22 57 32 32 54 24 C 68 19 84 22 95 32" stroke="url(#xf-arc)" stroke-width="5.2" stroke-linecap="round" />
+  <path d="M 98 50 C 106 71 96 96 74 104 C 60 109 44 106 33 96" stroke="url(#xf-arc)" stroke-width="5.2" stroke-linecap="round" opacity="0.88" />
+  <circle cx="64" cy="64" r="30" stroke="rgba(226, 232, 242, 0.18)" stroke-width="1.2" stroke-dasharray="6 6" />
+  <path d="M 25 103 L 103 25" stroke="url(#xf-glint)" stroke-width="2.2" stroke-linecap="round" />
+  <path d="M 64 38 L 90 64 L 64 90 L 38 64 Z" stroke="rgba(236, 239, 244, 0.72)" stroke-width="2.1" fill="rgba(20, 24, 34, 0.72)" />
+  <path d="M 64 49 L 73 64 L 64 79 L 55 64 Z" fill="url(#xf-core)" />
+  <path d="M 49 64 L 64 59.5 L 79 64 L 64 68.5 Z" fill="rgba(236, 239, 244, 0.82)" />
+  <rect x="90" y="90" width="16" height="16" rx="3" fill="#b4433b" stroke="rgba(246, 224, 220, 0.45)" stroke-width="1.2" />
+  <path d="M 98 94.2 L 101.8 98 L 98 101.8 L 94.2 98 Z" fill="#f5efe8" />
+</svg>

@@ -1,0 +1,252 @@
+---
+import type { MarkdownHeading } from 'astro';
+import { ClientRouter } from 'astro:transitions';
+import SiteBackdrop from './home/SiteBackdrop.astro';
+import CatWatermark from './CatWatermark.astro';
+import SubHeader from './SubHeader.astro';
+import WeeklyOutline from './WeeklyOutline.astro';
+import '../styles/global.css';
+import '../styles/prose.css';
+
+interface Props {
+  title: string;
+  description: string;
+  lang?: string;
+  section: 'posts' | 'weekly';
+  backHref: string;
+  backLabel: string;
+  headings: MarkdownHeading[];
+}
+
+const {
+  title,
+  description,
+  lang = 'zh-CN',
+  section,
+  backHref,
+  backLabel,
+  headings,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="description" content={description} />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#111111" />
+    <ClientRouter />
+    <link rel="icon" href="/favicon-cat.png?v=2" type="image/png" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <SiteBackdrop showProgress={false} />
+    <CatWatermark compact />
+    {headings.length > 0 && <WeeklyOutline headings={headings} />}
+
+    <div class="site-column articleReader">
+      <main>
+        <article class="articleContainer" data-article-root>
+          <header class="articleHeader" data-weekly-entrance="header">
+            <SubHeader section={section} mode="detail" backHref={backHref} backLabel={backLabel} />
+            <slot name="header" />
+          </header>
+
+          <slot name="before-body" />
+
+          <div class="prose" data-post-body data-weekly-entrance="body">
+            <slot />
+          </div>
+
+          <slot name="after-body" />
+        </article>
+      </main>
+    </div>
+
+    <div class="postLightbox" data-post-lightbox hidden role="dialog" aria-modal="true" aria-label="图片预览">
+      <button class="lightboxClose" type="button" data-lightbox-close aria-label="关闭预览">×</button>
+      <img data-lightbox-img alt="" />
+    </div>
+
+    <script>
+      const enhanceArticleBody = () => {
+        const body = document.querySelector<HTMLElement>('[data-post-body]');
+        if (!body) return;
+
+        body.querySelectorAll<HTMLTableElement>('table').forEach((table) => {
+          if (table.parentElement?.classList.contains('tableScroll')) return;
+          const wrap = document.createElement('div');
+          wrap.className = 'tableScroll';
+          table.parentNode?.insertBefore(wrap, table);
+          wrap.appendChild(table);
+        });
+
+        const box = document.querySelector<HTMLElement>('[data-post-lightbox]');
+        const boxImg = box?.querySelector<HTMLImageElement>('[data-lightbox-img]');
+        const closeBtn = box?.querySelector<HTMLButtonElement>('[data-lightbox-close]');
+        if (!box || !boxImg) return;
+
+        const close = () => {
+          box.hidden = true;
+          document.body.style.overflow = '';
+        };
+
+        body.querySelectorAll<HTMLImageElement>('img').forEach((img) => {
+          if (img.dataset.lbBound) return;
+          img.dataset.lbBound = '1';
+          img.classList.add('isZoomable');
+          img.addEventListener('click', () => {
+            boxImg.src = img.currentSrc || img.src;
+            boxImg.alt = img.alt || '';
+            box.hidden = false;
+            document.body.style.overflow = 'hidden';
+          });
+        });
+
+        if (!box.dataset.bound) {
+          box.dataset.bound = '1';
+          box.addEventListener('click', (e) => {
+            if (e.target === box || e.target === closeBtn) close();
+          });
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !box.hidden) close();
+          });
+        }
+      };
+
+      document.addEventListener('astro:page-load', enhanceArticleBody);
+      enhanceArticleBody();
+    </script>
+  </body>
+</html>
+
+<style>
+  .articleReader {
+    max-width: 1360px;
+  }
+
+  @media (min-width: 1200px) {
+    .articleReader main {
+      margin-left: 332px;
+      padding-right: clamp(0px, calc((100vw - 1240px) * 0.35), 140px);
+      transition: margin-left 0.45s var(--ease-out), padding-right 0.45s var(--ease-out);
+    }
+
+    :global(html[data-outline-collapsed='true']) .articleReader main {
+      margin-left: 0;
+      padding-right: 0;
+    }
+  }
+
+  .articleContainer {
+    max-width: 70ch;
+    margin: clamp(32px, 6vh, 64px) auto 0;
+    padding: 20px 0 10vh;
+  }
+
+  .articleHeader {
+    margin-bottom: 32px;
+  }
+
+  .backPill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px 5px 10px;
+    border: 1px solid oklch(0.32 0.007 90);
+    border-radius: 999px;
+    background: linear-gradient(180deg, oklch(0.19 0.005 90) 0%, oklch(0.16 0.004 90) 100%);
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.07);
+    color: var(--ink);
+    text-decoration: none;
+    transition: border-color 0.3s var(--ease-out), background 0.3s var(--ease-out), transform 0.3s var(--ease-out);
+  }
+
+  .backArrow {
+    display: block;
+    width: 15px;
+    height: 15px;
+    transition: transform 0.3s var(--ease-out);
+  }
+
+  .backCat {
+    display: block;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    object-fit: cover;
+    transition: transform 0.35s var(--ease-out);
+  }
+
+  .backPill:hover {
+    border-color: oklch(0.36 0.007 90);
+    background: oklch(0.185 0.005 90);
+    color: var(--ink);
+  }
+
+  .backPill:hover .backArrow {
+    transform: translateX(-2px);
+  }
+
+  .backPill:hover .backCat {
+    transform: rotate(-8deg) scale(1.06);
+  }
+
+  .postLightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: oklch(0.08 0.004 90 / 0.92);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    cursor: zoom-out;
+  }
+
+  .postLightbox[hidden] {
+    display: none;
+  }
+
+  .postLightbox img {
+    max-width: 94vw;
+    max-height: 90vh;
+    object-fit: contain;
+    border-radius: 6px;
+    border: 1px solid var(--hairline);
+  }
+
+  .lightboxClose {
+    position: fixed;
+    top: 18px;
+    right: 22px;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--hairline);
+    border-radius: 999px;
+    background: oklch(0.15 0.004 90 / 0.9);
+    color: var(--ink);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  @media (max-width: 720px) {
+    .articleContainer {
+      margin-top: 16px;
+      padding: 18px 0 8vh;
+    }
+
+    .backPill {
+      padding: 4px 8px 4px 6px;
+      gap: 5px;
+    }
+
+    .backCat {
+      width: 22px;
+      height: 22px;
+    }
+  }
+</style>

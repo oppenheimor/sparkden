@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { ClientRouter } from 'astro:transitions';
 import SiteBackdrop from '../../components/home/SiteBackdrop.astro';
 import SubHeader from '../../components/SubHeader.astro';
 import { sortTools, toolPath } from '../../lib/tools';
@@ -19,6 +20,7 @@ const year = new Date().getFullYear();
     <meta name="description" content={description} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#111111" />
+    <ClientRouter />
     <link rel="icon" href="/favicon-cat.png?v=2" type="image/png" />
     <title>{title}</title>
   </head>
