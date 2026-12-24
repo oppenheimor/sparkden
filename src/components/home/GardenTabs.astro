@@ -2,15 +2,16 @@
 import { getCollection } from 'astro:content';
 import PostRow from '../PostRow.astro';
 import { sortPosts } from '../../lib/posts';
-import { sortTools, toolPath } from '../../lib/tools';
 import { issueDate, issueLabel, sortWeekly, weeklyPath } from '../../lib/weekly';
 
+const bingpuUrl = 'https://www.sparkden.cn/bingpu/';
 const shimoUrl = 'https://www.sparkden.cn/shimo/';
 const mojiUrl = 'https://www.sparkden.cn/moji/';
 const xinfaUrl = 'https://www.sparkden.cn/xinfa/';
 const taxueUrl = 'https://www.sparkden.cn/taxue/';
 const fretcraftUrl = 'https://www.sparkden.cn/fretcraft/';
 
+const bingpuIntroUrl = 'https://www.sparkden.cn/bingpu/introduction';
 const shimoIntroUrl = 'https://www.sparkden.cn/shimo/introduction';
 const mojiIntroUrl = 'https://www.sparkden.cn/moji/introduction';
 const xinfaIntroUrl = 'https://www.sparkden.cn/xinfa/introduction';
@@ -19,7 +20,6 @@ const fretcraftIntroUrl = 'https://www.sparkden.cn/fretcraft/introduction';
 
 const allPosts = sortPosts(await getCollection('posts', ({ data }) => data.published));
 const postPreview = allPosts.slice(0, 8);
-const toolPreview = sortTools(await getCollection('tools', ({ data }) => data.published)).filter((tool) => !tool.data.retired).slice(0, 4);
 const weeklyIssues = sortWeekly(await getCollection('weekly', ({ data }) => data.published));
 const [latestIssue] = weeklyIssues;
 const weeklyCardsPerPage = 3;
@@ -36,7 +36,6 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
       <button id="tab-projects" class="tab isActive" type="button" role="tab" aria-selected="true" aria-controls="panel-projects" tabindex="0">项目</button>
       <button id="tab-writing" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-writing" tabindex="-1">文章</button>
       <button id="tab-weekly" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-weekly" tabindex="-1">周刊</button>
-      <button id="tab-tools" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-tools" tabindex="-1">工具箱</button>
       <button id="tab-about" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-about" tabindex="-1">关于我</button>
     </div>
   </div>
@@ -45,6 +44,35 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
     <article class="projectHitbox">
       <div class="projectCard">
         <span class="projectNumber" aria-hidden="true">01</span>
+        <div class="projectStage shimoStage">
+          <img class="shimoPreview" src="/images/bingpu-cover-detail.webp" alt="兵谱产品封面，展示水墨武侠风个人效率兵器谱的兵匣列表与单轴详卷" width="1440" height="900" loading="lazy" decoding="async" />
+        </div>
+        <div class="projectInfo">
+          <div class="projectTitleRow">
+            <img class="projectIcon" src="/images/project-icons/bingpu.svg" alt="" width="44" height="44" loading="lazy" decoding="async" />
+            <h3>兵谱</h3>
+          </div>
+          <p>水墨武侠风个人工具与效率兵器谱，收录趁手利器、安装口诀与实战手记。</p>
+          <div class="projectActions">
+            <a class="projectBtn projectBtnPrimary" href={bingpuUrl} target="_blank" rel="noreferrer">
+              <svg class="btnIcon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M9.5 3h3.5v3.5M13 3 7.5 8.5M11.5 9.25V12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1h2.75" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>打开兵谱</span>
+            </a>
+            <a class="projectBtn projectBtnSecondary" href={bingpuIntroUrl} target="_blank" rel="noreferrer">
+              <svg class="btnIcon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M8 4.25c-1.15-.8-2.75-1.15-4.75-1.15v8.8c2 0 3.6.35 4.75 1.15 1.15-.8 2.75-1.15 4.75-1.15V3.1c-2 0-3.6.35-4.75 1.15Zm0 0v8.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>查看介绍</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </article>
+    <article class="projectHitbox">
+      <div class="projectCard">
+        <span class="projectNumber" aria-hidden="true">02</span>
         <div class="projectStage shimoStage">
           <img class="shimoPreview" src="/images/fretcraft-cover-detail.webp" alt="弦匠 FretCraft 产品封面，展示暖陶瓷工业拟真风吉他调音器、胡桃木琴头与精密刻度标尺" width="1536" height="1024" loading="lazy" decoding="async" />
         </div>
@@ -73,7 +101,7 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
     </article>
     <article class="projectHitbox">
       <div class="projectCard">
-        <span class="projectNumber" aria-hidden="true">02</span>
+        <span class="projectNumber" aria-hidden="true">03</span>
         <div class="projectStage shimoStage">
           <img class="shimoPreview" src="/images/taxue-cover-detail.webp" alt="踏雪录产品封面，展示水墨影像画廊、按月时间轴与朱砂日期印章" width="1536" height="1024" loading="lazy" decoding="async" />
         </div>
@@ -102,7 +130,7 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
     </article>
     <article class="projectHitbox">
       <div class="projectCard">
-        <span class="projectNumber" aria-hidden="true">03</span>
+        <span class="projectNumber" aria-hidden="true">04</span>
         <div class="projectStage shimoStage">
           <img class="shimoPreview" src="/images/xinfa-cover-detail.webp" alt="心法产品封面，展示水墨牌阵术语卡片、门类标签与详卷抽屉" width="1536" height="1024" loading="lazy" decoding="async" />
         </div>
@@ -131,7 +159,7 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
     </article>
     <article class="projectHitbox">
       <div class="projectCard">
-        <span class="projectNumber" aria-hidden="true">04</span>
+        <span class="projectNumber" aria-hidden="true">05</span>
         <div class="projectStage shimoStage">
           <img class="shimoPreview" src="/images/moji-cover-detail.webp" alt="墨记产品封面，展示 PC 端双栏工作台与移动端水墨卷宗列表" width="1536" height="1024" loading="lazy" decoding="async" />
         </div>
@@ -160,7 +188,7 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
     </article>
     <article class="projectHitbox">
       <div class="projectCard">
-        <span class="projectNumber" aria-hidden="true">05</span>
+        <span class="projectNumber" aria-hidden="true">06</span>
         <div class="projectStage shimoStage">
           <img class="shimoPreview" src="/images/shimo-cover-detail.webp" alt="拾墨产品封面，展示品牌 Logo 与四本书的真实书架特写" width="1536" height="1024" loading="lazy" decoding="async" />
         </div>
@@ -187,33 +215,6 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
         </div>
       </div>
     </article>
-  </div>
-
-  <div id="panel-tools" class="panel toolsPanel typeVariant trayVariant" role="tabpanel" aria-labelledby="tab-tools" hidden>
-    {toolPreview.length > 0 ? (
-      <div class="homeToolDesk">
-        {toolPreview.map((tool) => (
-          <article class:list={['homeToolFile', { textOnly: !tool.data.cover }]}>
-            {tool.data.cover && <button class="fileCover" type="button" data-cover-preview={tool.data.coverFull ?? tool.data.cover} data-cover-name={tool.data.name} aria-label={`放大 ${tool.data.name} 封面`}><img src={tool.data.cover} alt="" width="1200" height="675" loading="lazy" decoding="async" /></button>}
-            {!tool.data.cover && <span class="typeCover" aria-hidden="true">/</span>}
-            <a class="fileCaption" href={toolPath(tool)}>
-              <strong>{tool.data.name}</strong>
-              {tool.data.starred && (
-                <svg class="fileStar" viewBox="0 0 32 32" role="img" aria-label="已星标">
-                  <path d="M17 3 20.5 11.5 30 13 23 19.5 24 29 15.5 24.5 6 28 8 18.5 2 11 12 10Z" />
-                </svg>
-              )}
-            </a>
-            <a class="fileSource" href={tool.data.url} target="_blank" rel="noreferrer" aria-label={`访问 ${tool.data.name} 源站（新窗口打开）`}>SOURCE <span aria-hidden="true">↗</span></a>
-          </article>
-        ))}
-      </div>
-    ) : (
-      <div class="statement compactStatement">
-        <strong>工具已经记下，只是还没有公开摆上桌面。</strong>
-      </div>
-    )}
-    <a class="panelLink" href="/tools">打开工具箱 <span aria-hidden="true">→</span></a>
   </div>
 
   <div id="panel-writing" class="panel writingPanel" role="tabpanel" aria-labelledby="tab-writing" hidden>

@@ -36,6 +36,7 @@ for url in \
   "https://www.sparkden.cn/posts/" \
   "https://www.sparkden.cn/posts/taxue/" \
   "https://www.sparkden.cn/tools/" \
+  "${SPARKDEN_CDN_BASE}/images/bingpu-cover-detail.webp" \
   "${SPARKDEN_CDN_BASE}/images/fretcraft-cover-detail.webp" \
   "${SPARKDEN_CDN_BASE}/images/taxue-cover-detail.webp" \
   "${SPARKDEN_CDN_BASE}/images/xinfa-cover-detail.webp" \
