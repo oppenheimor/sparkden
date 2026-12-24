@@ -11,6 +11,11 @@ const xinfaUrl = 'https://www.sparkden.cn/xinfa/';
 const taxueUrl = 'https://www.sparkden.cn/taxue/';
 const fretcraftUrl = 'https://www.sparkden.cn/fretcraft/';
 
+const bingpuPublicUrl = 'https://www.sparkden.cn/bingpu/u/BlackCodingCat';
+const taxuePublicUrl = 'https://www.sparkden.cn/taxue/u/BlackCodingCat';
+const xinfaPublicUrl = 'https://www.sparkden.cn/xinfa/u/BlackCodingCat';
+const mojiPublicUrl = 'https://www.sparkden.cn/moji/u/BlackCodingCat';
+
 const bingpuIntroUrl = 'https://www.sparkden.cn/bingpu/introduction';
 const shimoIntroUrl = 'https://www.sparkden.cn/shimo/introduction';
 const mojiIntroUrl = 'https://www.sparkden.cn/moji/introduction';
@@ -54,17 +59,24 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
           </div>
           <p>水墨武侠风个人工具与效率兵器谱，收录趁手利器、安装口诀与实战手记。</p>
           <div class="projectActions">
-            <a class="projectBtn projectBtnPrimary" href={bingpuUrl} target="_blank" rel="noreferrer">
+            <a class="projectBtn projectBtnPrimary" href={bingpuPublicUrl} target="_blank" rel="noreferrer">
+              <svg class="btnIcon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M1.75 8s2.25-4 6.25-4 6.25 4 6.25 4-2.25 4-6.25 4-6.25-4-6.25-4Z" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="8" cy="8" r="1.75" stroke="currentColor" stroke-width="1.35" />
+              </svg>
+              <span>看看我的</span>
+            </a>
+            <a class="projectBtn projectBtnSecondary" href={bingpuUrl} target="_blank" rel="noreferrer">
               <svg class="btnIcon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path d="M9.5 3h3.5v3.5M13 3 7.5 8.5M11.5 9.25V12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1h2.75" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
-              <span>打开兵谱</span>
+              <span>使用应用</span>
             </a>
-            <a class="projectBtn projectBtnSecondary" href={bingpuIntroUrl} target="_blank" rel="noreferrer">
+            <a class="projectBtn projectBtnTertiary" href={bingpuIntroUrl} target="_blank" rel="noreferrer">
               <svg class="btnIcon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path d="M8 4.25c-1.15-.8-2.75-1.15-4.75-1.15v8.8c2 0 3.6.35 4.75 1.15 1.15-.8 2.75-1.15 4.75-1.15V3.1c-2 0-3.6.35-4.75 1.15Zm0 0v8.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
-              <span>查看介绍</span>
+              <span>介绍</span>
             </a>
           </div>
         </div>
@@ -112,17 +124,24 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
           </div>
           <p>把值得铭记的人生时刻装裱成水墨影像长卷，用朱砂印章安放每一次出发。</p>
           <div class="projectActions">
-            <a class="projectBtn projectBtnPrimary" href={taxueUrl} target="_blank" rel="noreferrer">
+            <a class="projectBtn projectBtnPrimary" href={taxuePublicUrl} target="_blank" rel="noreferrer">
+              <svg class="btnIcon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M1.75 8s2.25-4 6.25-4 6.25 4 6.25 4-2.25 4-6.25 4-6.25-4-6.25-4Z" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="8" cy="8" r="1.75" stroke="currentColor" stroke-width="1.35" />
+              </svg>
+              <span>看看我的</span>
+            </a>
+            <a class="projectBtn projectBtnSecondary" href={taxueUrl} target="_blank" rel="noreferrer">
               <svg class="btnIcon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path d="M9.5 3h3.5v3.5M13 3 7.5 8.5M11.5 9.25V12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1h2.75" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
-              <span>打开踏雪录</span>
+              <span>使用应用</span>
             </a>
-            <a class="projectBtn projectBtnSecondary" href={taxueIntroUrl} target="_blank" rel="noreferrer">
+            <a class="projectBtn projectBtnTertiary" href={taxueIntroUrl} target="_blank" rel="noreferrer">
               <svg class="btnIcon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path d="M8 4.25c-1.15-.8-2.75-1.15-4.75-1.15v8.8c2 0 3.6.35 4.75 1.15 1.15-.8 2.75-1.15 4.75-1.15V3.1c-2 0-3.6.35-4.75 1.15Zm0 0v8.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
-              <span>查看介绍</span>
+              <span>介绍</span>
             </a>
           </div>
         </div>
@@ -141,17 +160,24 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
           </div>
           <p>把随手遇见的专业术语攒成个人词谱，支持多端同步与 Agent Skill 直接调用。</p>
           <div class="projectActions">
-            <a class="projectBtn projectBtnPrimary" href={xinfaUrl} target="_blank" rel="noreferrer">
+            <a class="projectBtn projectBtnPrimary" href={xinfaPublicUrl} target="_blank" rel="noreferrer">
+              <svg class="btnIcon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M1.75 8s2.25-4 6.25-4 6.25 4 6.25 4-2.25 4-6.25 4-6.25-4-6.25-4Z" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="8" cy="8" r="1.75" stroke="currentColor" stroke-width="1.35" />
+              </svg>
+              <span>看看我的</span>
+            </a>
+            <a class="projectBtn projectBtnSecondary" href={xinfaUrl} target="_blank" rel="noreferrer">
               <svg class="btnIcon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path d="M9.5 3h3.5v3.5M13 3 7.5 8.5M11.5 9.25V12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1h2.75" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
-              <span>打开心法</span>
+              <span>使用应用</span>
             </a>
-            <a class="projectBtn projectBtnSecondary" href={xinfaIntroUrl} target="_blank" rel="noreferrer">
+            <a class="projectBtn projectBtnTertiary" href={xinfaIntroUrl} target="_blank" rel="noreferrer">
               <svg class="btnIcon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path d="M8 4.25c-1.15-.8-2.75-1.15-4.75-1.15v8.8c2 0 3.6.35 4.75 1.15 1.15-.8 2.75-1.15 4.75-1.15V3.1c-2 0-3.6.35-4.75 1.15Zm0 0v8.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
-              <span>查看介绍</span>
+              <span>介绍</span>
             </a>
           </div>
         </div>
@@ -170,17 +196,24 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
           </div>
           <p>水墨风个人任务卷宗，把日常开发与 AI 会话沉淀为可追踪的清晰进度。</p>
           <div class="projectActions">
-            <a class="projectBtn projectBtnPrimary" href={mojiUrl} target="_blank" rel="noreferrer">
+            <a class="projectBtn projectBtnPrimary" href={mojiPublicUrl} target="_blank" rel="noreferrer">
+              <svg class="btnIcon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M1.75 8s2.25-4 6.25-4 6.25 4 6.25 4-2.25 4-6.25 4-6.25-4-6.25-4Z" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="8" cy="8" r="1.75" stroke="currentColor" stroke-width="1.35" />
+              </svg>
+              <span>看看我的</span>
+            </a>
+            <a class="projectBtn projectBtnSecondary" href={mojiUrl} target="_blank" rel="noreferrer">
               <svg class="btnIcon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path d="M9.5 3h3.5v3.5M13 3 7.5 8.5M11.5 9.25V12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1h2.75" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
-              <span>打开墨记</span>
+              <span>使用应用</span>
             </a>
-            <a class="projectBtn projectBtnSecondary" href={mojiIntroUrl} target="_blank" rel="noreferrer">
+            <a class="projectBtn projectBtnTertiary" href={mojiIntroUrl} target="_blank" rel="noreferrer">
               <svg class="btnIcon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path d="M8 4.25c-1.15-.8-2.75-1.15-4.75-1.15v8.8c2 0 3.6.35 4.75 1.15 1.15-.8 2.75-1.15 4.75-1.15V3.1c-2 0-3.6.35-4.75 1.15Zm0 0v8.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
-              <span>查看介绍</span>
+              <span>介绍</span>
             </a>
           </div>
         </div>
@@ -805,7 +838,7 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
   }
 
   .projectBtnSecondary {
-    color: var(--text-muted);
+    color: var(--text-secondary);
     font-weight: 400;
   }
 
@@ -814,6 +847,22 @@ const weeklyPages = Array.from({ length: Math.ceil(weeklyIssues.length / weeklyC
   }
 
   .projectBtnSecondary:hover .btnIcon {
+    opacity: 1;
+    transform: translate(1px, -1px);
+  }
+
+  .projectBtnTertiary {
+    color: var(--text-muted);
+    font-weight: 400;
+    opacity: 0.78;
+  }
+
+  .projectBtnTertiary:hover {
+    color: var(--ink);
+    opacity: 1;
+  }
+
+  .projectBtnTertiary:hover .btnIcon {
     opacity: 1;
   }
 
